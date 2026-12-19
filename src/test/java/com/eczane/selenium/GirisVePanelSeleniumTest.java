@@ -20,9 +20,7 @@ class GirisVePanelSeleniumTest extends TemelSeleniumTest {
     @Test
     @DisplayName("1. Kullanıcı giriş testi başarılı olmalıdır")
     void kullaniciGirisTesti() {
-        girisYap("eczaci", "123456");
-        bekle.until(ExpectedConditions.urlContains("/panel"));
-        sayfaYuklenmesiniBekle();
+        basariliGirisYap();
         assertThat(tarayici.getPageSource()).contains("Ana Kontrol Paneli");
     }
 
@@ -42,8 +40,7 @@ class GirisVePanelSeleniumTest extends TemelSeleniumTest {
         ilacDeposu.save(new Ilac("Kritik İlaç X", "8699000999333", "Genel", 2, 10,
                 LocalDate.now().plusMonths(8), new BigDecimal("50.00")));
 
-        girisYap("eczaci", "123456");
-        bekle.until(ExpectedConditions.urlContains("/panel"));
+        basariliGirisYap();
         WebElement kritikBolum = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("kritik-stok-listesi")));
         assertThat(kritikBolum.getText()).contains("Kritik İlaç X").contains("Kritik Stok");
     }
@@ -55,8 +52,7 @@ class GirisVePanelSeleniumTest extends TemelSeleniumTest {
         ilacDeposu.save(new Ilac("SKT Yakın İlaç Y", "8699000999444", "Vitamin", 25, 5,
                 LocalDate.now().plusDays(12), new BigDecimal("85.00")));
 
-        girisYap("eczaci", "123456");
-        bekle.until(ExpectedConditions.urlContains("/panel"));
+        basariliGirisYap();
         WebElement sktBolum = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("skt-uyari-listesi")));
         assertThat(sktBolum.getText()).contains("SKT Yakın İlaç Y").contains("SKT Yaklaşıyor");
     }

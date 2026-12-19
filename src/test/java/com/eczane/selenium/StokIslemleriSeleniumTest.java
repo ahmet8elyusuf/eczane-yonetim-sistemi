@@ -24,20 +24,16 @@ class StokIslemleriSeleniumTest extends TemelSeleniumTest {
         Ilac ilac = ilacDeposu.save(new Ilac("Calpol Şurup", "8699000999111", "Şurup", 10, 5,
                 LocalDate.now().plusMonths(9), new BigDecimal("75.00")));
 
-        girisYap("eczaci", "123456");
-        bekle.until(ExpectedConditions.urlContains("/panel"));
-        guvenliTikla(By.id("nav-stok"));
-        bekle.until(ExpectedConditions.urlContains("/stok"));
-        sayfaYuklenmesiniBekle();
+        basariliGirisYap();
+        menudenGit(By.id("nav-stok"), "/stok");
 
         new Select(bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("artirIlacId"))))
                 .selectByValue(ilac.getId().toString());
-        WebElement miktarAlani = tarayici.findElement(By.id("artirMiktar"));
-        miktarAlani.clear();
-        miktarAlani.sendKeys("7");
+        sayiAlaniniDoldur(By.id("artirMiktar"), "7");
         tarayici.findElement(By.id("artirAciklama")).sendKeys("Selenium stok girişi");
         guvenliTikla(By.id("stokArtirBtn"));
 
+        sayfaYuklenmesiniBekle();
         WebElement mesaj = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("basariMesaji")));
         assertThat(mesaj.getText()).contains("Stok başarıyla artırıldı");
         assertThat(tarayici.findElement(By.id("stokHareketTablosu")).getText())
@@ -52,20 +48,16 @@ class StokIslemleriSeleniumTest extends TemelSeleniumTest {
         Ilac ilac = ilacDeposu.save(new Ilac("Ventolin İnhaler", "8699000999222", "Solunum", 20, 5,
                 LocalDate.now().plusMonths(9), new BigDecimal("140.00")));
 
-        girisYap("eczaci", "123456");
-        bekle.until(ExpectedConditions.urlContains("/panel"));
-        guvenliTikla(By.id("nav-stok"));
-        bekle.until(ExpectedConditions.urlContains("/stok"));
-        sayfaYuklenmesiniBekle();
+        basariliGirisYap();
+        menudenGit(By.id("nav-stok"), "/stok");
 
         new Select(bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("azaltIlacId"))))
                 .selectByValue(ilac.getId().toString());
-        WebElement miktarAlani = tarayici.findElement(By.id("azaltMiktar"));
-        miktarAlani.clear();
-        miktarAlani.sendKeys("4");
+        sayiAlaniniDoldur(By.id("azaltMiktar"), "4");
         tarayici.findElement(By.id("azaltAciklama")).sendKeys("Selenium satış çıkışı");
         guvenliTikla(By.id("stokAzaltBtn"));
 
+        sayfaYuklenmesiniBekle();
         WebElement mesaj = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("basariMesaji")));
         assertThat(mesaj.getText()).contains("Stok başarıyla azaltıldı");
         assertThat(tarayici.findElement(By.id("stokHareketTablosu")).getText())
