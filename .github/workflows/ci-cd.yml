@@ -24,8 +24,12 @@ jobs:
 
       - name: Projeyi Derle
         run: |
-          chmod +x mvnw
-          ./mvnw -B clean test-compile
+          if command -v mvn >/dev/null 2>&1; then
+            mvn -B clean test-compile
+          else
+            chmod +x mvnw
+            ./mvnw -B clean test-compile
+          fi
 
   unit-test:
     name: 2. Unit Test (Birim Testleri)
@@ -44,8 +48,12 @@ jobs:
 
       - name: JUnit 5 & Mockito Birim Testlerini Çalıştır
         run: |
-          chmod +x mvnw
-          ./mvnw -B test -Dgroups=birim
+          if command -v mvn >/dev/null 2>&1; then
+            mvn -B test -Dgroups=birim
+          else
+            chmod +x mvnw
+            ./mvnw -B test -Dgroups=birim
+          fi
 
       - name: Birim Test Sonuçlarını Yazdır
         if: always()
@@ -94,8 +102,12 @@ jobs:
           TEST_DB_PASSWORD: test_password
           TEST_DB_DRIVER: org.postgresql.Driver
         run: |
-          chmod +x mvnw
-          ./mvnw -B test -Dgroups=entegrasyon
+          if command -v mvn >/dev/null 2>&1; then
+            mvn -B test -Dgroups=entegrasyon
+          else
+            chmod +x mvnw
+            ./mvnw -B test -Dgroups=entegrasyon
+          fi
 
       - name: Entegrasyon Test Sonuçlarını Yazdır
         if: always()
@@ -133,11 +145,15 @@ jobs:
 
       - name: Selenium Arayüz Testlerini Çalıştır
         run: |
-          chmod +x mvnw
+          MVN_CMD="mvn"
+          if ! command -v mvn >/dev/null 2>&1; then
+            chmod +x mvnw
+            MVN_CMD="./mvnw"
+          fi
           if [ -n "$CHROMEWEBDRIVER" ] && [ -f "$CHROMEWEBDRIVER/chromedriver" ]; then
-            ./mvnw -B test -Dgroups=selenium -Dwebdriver.chrome.driver="$CHROMEWEBDRIVER/chromedriver"
+            $MVN_CMD -B test -Dgroups=selenium -Dwebdriver.chrome.driver="$CHROMEWEBDRIVER/chromedriver"
           else
-            ./mvnw -B test -Dgroups=selenium
+            $MVN_CMD -B test -Dgroups=selenium
           fi
 
       - name: Selenium Test Sonuçlarını Yazdır
@@ -179,8 +195,12 @@ jobs:
           AI_MODEL: ${{ vars.AI_MODEL || 'gemini-2.0-flash' }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
         run: |
-          chmod +x mvnw
-          ./mvnw -B test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
+          if command -v mvn >/dev/null 2>&1; then
+            mvn -B test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
+          else
+            chmod +x mvnw
+            ./mvnw -B test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
+          fi
 
       - name: AI Analiz Raporunu Yükle
         if: always()
@@ -207,8 +227,12 @@ jobs:
 
       - name: Üretim JAR Paketini Oluştur
         run: |
-          chmod +x mvnw
-          ./mvnw -B package -DskipTests
+          if command -v mvn >/dev/null 2>&1; then
+            mvn -B package -DskipTests
+          else
+            chmod +x mvnw
+            ./mvnw -B package -DskipTests
+          fi
 
       - name: Uygulama JAR Paketini Yükle
         uses: actions/upload-artifact@v4
