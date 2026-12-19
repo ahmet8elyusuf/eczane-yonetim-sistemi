@@ -76,10 +76,12 @@ public class IlacServisi {
         return ilacDeposu.save(mevcutIlac);
     }
 
-    // حذف دواء من قاعدة البيانات
+    // حذف دواء من قاعدة البيانات مع تنظيف حركات المخزون المرتبطة به
     @Transactional
     public void ilacSil(Long id) {
         Ilac ilac = ilacGetir(id);
+        stokHareketDeposu.deleteByIlacId(ilac.getId());
+        stokHareketDeposu.flush();
         ilacDeposu.delete(ilac);
     }
 

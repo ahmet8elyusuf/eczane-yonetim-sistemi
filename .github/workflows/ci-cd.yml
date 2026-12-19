@@ -111,7 +111,14 @@ jobs:
 
       - name: Entegrasyon Test Sonuçlarını Yazdır
         if: always()
-        run: cat target/surefire-reports/*.txt || true
+        run: |
+          cat target/surefire-reports/*.txt || true
+          {
+            echo "## Entegrasyon Test Sonuçları"
+            echo '```'
+            cat target/surefire-reports/*.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Entegrasyon Test Raporlarını Yükle
         if: always()

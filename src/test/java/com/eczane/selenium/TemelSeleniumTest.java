@@ -128,11 +128,19 @@ abstract class TemelSeleniumTest {
         ((JavascriptExecutor) tarayici).executeScript("arguments[0].click();", eleman);
     }
 
-    // تعبئة حقول الإدخال النصية أو الرقمية مع التحقق من ثبات القيمة داخل المتصفح
+    // تعبئة حقول الإدخال النصية أو الرقمية مع ضمان ثبات القيمة داخل المتصفح
     protected void alaniDoldur(By secici, String deger) {
-        WebElement alan = bekle.until(ExpectedConditions.visibilityOfElementLocated(secici));
+        WebElement alan = bekle.until(ExpectedConditions.elementToBeClickable(secici));
+        alan.click();
         alan.clear();
         alan.sendKeys(deger);
+        if (!deger.equals(alan.getAttribute("value"))) {
+            ((JavascriptExecutor) tarayici).executeScript(
+                    "arguments[0].value = arguments[1];"
+                            + "arguments[0].dispatchEvent(new Event('input', {bubbles: true}));"
+                            + "arguments[0].dispatchEvent(new Event('change', {bubbles: true}));",
+                    alan, deger);
+        }
         bekle.until(ExpectedConditions.attributeToBe(secici, "value", deger));
     }
 

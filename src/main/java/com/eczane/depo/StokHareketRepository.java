@@ -14,4 +14,7 @@ public interface StokHareketRepository extends JpaRepository<StokHareketi, Long>
 
     // جلب حركات المخزون الخاصة بدواء محدد
     List<StokHareketi> findByIlacIdOrderByIslemTarihiDesc(Long ilacId);
+
+    // حذف جميع حركات المخزون المرتبطة بدواء معين قبل حذفه
+    void deleteByIlacId(Long ilacId);
 }
