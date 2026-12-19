@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body class="giris-sayfasi">
+<div class="giris-kutusu">
+    <h1>Eczane Yönetim Sistemi</h1>
+    <p class="alt-baslik">İlaç ve stok takibi için lütfen giriş yapın.</p>
+
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+    <div id="bilgiMesaji" th:if="${bilgiMesaji}" th:text="${bilgiMesaji}" class="mesaj mesaj-basari"></div>
+
+    <form id="girisForm" th:action="@{/giris}" method="post">
+        <div class="form-grup">
+            <label for="kullaniciAdi">Kullanıcı Adı</label>
+            <input id="kullaniciAdi" name="kullaniciAdi" type="text" required autofocus placeholder="Kullanıcı adınızı girin">
+        </div>
+        <div class="form-grup">
+            <label for="sifre">Şifre</label>
+            <input id="sifre" name="sifre" type="password" required placeholder="Şifrenizi girin">
+        </div>
+        <button id="girisBtn" type="submit" class="btn btn-birincil" style="width: 100%;">Giriş Yap</button>
+    </form>
+</div>
+</body>
+</html>

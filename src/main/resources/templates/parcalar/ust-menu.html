@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="menu(aktifSayfa)" class="ust-menu">
+    <div class="marka">Eczane Yönetim Sistemi</div>
+    <nav>
+        <a id="nav-panel" th:href="@{/panel}" th:classappend="${aktifSayfa == 'panel'} ? 'aktif' : ''">Kontrol Paneli</a>
+        <a id="nav-ilaclar" th:href="@{/ilaclar}" th:classappend="${aktifSayfa == 'ilaclar'} ? 'aktif' : ''">İlaçlar</a>
+        <a id="nav-stok" th:href="@{/stok}" th:classappend="${aktifSayfa == 'stok'} ? 'aktif' : ''">Stok İşlemleri</a>
+        <a id="nav-ai" th:href="@{/ai-analiz}" th:classappend="${aktifSayfa == 'ai'} ? 'aktif' : ''">AI Test Ajanı</a>
+        <span style="font-size: 0.88rem; color: #ccfbf1;" sec:authentication="name">Kullanıcı</span>
+        <form id="cikisForm" th:action="@{/cikis}" method="post" style="display: inline;">
+            <button id="cikisBtn" type="submit" class="cikis-btn">Çıkış Yap</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

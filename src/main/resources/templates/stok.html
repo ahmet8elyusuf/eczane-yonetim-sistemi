@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok İşlemleri - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('stok')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>Stok İşlemleri ve Hareket Geçmişi</h1>
+    </div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <div class="iki-sutun">
+        <section class="panel-kutu">
+            <h2>Stok Artır (Giriş)</h2>
+            <form id="stokArtirForm" th:action="@{/stok/artir}" method="post">
+                <div class="form-grup">
+                    <label for="artirIlacId">İlaç Seçin</label>
+                    <select id="artirIlacId" name="ilacId" required>
+                        <option th:each="ilac : ${ilaclar}" th:value="${ilac.id}"
+                                th:text="${ilac.ilacAdi + ' (Mevcut: ' + ilac.stokMiktari + ')'}">İlaç</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label for="artirMiktar">Miktar</label>
+                    <input id="artirMiktar" name="miktar" type="number" min="1" value="1" required>
+                </div>
+                <div class="form-grup">
+                    <label for="artirAciklama">Açıklama</label>
+                    <input id="artirAciklama" name="aciklama" type="text" placeholder="Örn: Tedarikçiden teslim alındı">
+                </div>
+                <button id="stokArtirBtn" type="submit" class="btn btn-birincil">Stok Artır</button>
+            </form>
+        </section>
+
+        <section class="panel-kutu">
+            <h2>Stok Azalt (Çıkış)</h2>
+            <form id="stokAzaltForm" th:action="@{/stok/azalt}" method="post">
+                <div class="form-grup">
+                    <label for="azaltIlacId">İlaç Seçin</label>
+                    <select id="azaltIlacId" name="ilacId" required>
+                        <option th:each="ilac : ${ilaclar}" th:value="${ilac.id}"
+                                th:text="${ilac.ilacAdi + ' (Mevcut: ' + ilac.stokMiktari + ')'}">İlaç</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label for="azaltMiktar">Miktar</label>
+                    <input id="azaltMiktar" name="miktar" type="number" min="1" value="1" required>
+                </div>
+                <div class="form-grup">
+                    <label for="azaltAciklama">Açıklama</label>
+                    <input id="azaltAciklama" name="aciklama" type="text" placeholder="Örn: Reçeteli satış">
+                </div>
+                <button id="stokAzaltBtn" type="submit" class="btn btn-tehlike">Stok Azalt</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="panel-kutu">
+        <h2>Stok Hareketleri Geçmişi</h2>
+        <p th:if="${#lists.isEmpty(hareketler)}" style="color: #64748b;">Henüz stok hareketi bulunmamaktadır.</p>
+        <table id="stokHareketTablosu" th:if="${!#lists.isEmpty(hareketler)}">
+            <thead>
+            <tr>
+                <th>İlaç Adı</th>
+                <th>Hareket Türü</th>
+                <th>Miktar</th>
+                <th>İşlem Tarihi</th>
+                <th>Açıklama</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hareket : ${hareketler}">
+                <td th:text="${hareket.ilac.ilacAdi}">Parol</td>
+                <td>
+                    <span th:classappend="${hareket.hareketTuru.name() == 'GIRIS'} ? 'rozet-normal' : 'rozet-kritik'"
+                          class="rozet" th:text="${hareket.hareketTuru.etiket}">Stok Girişi</span>
+                </td>
+                <td th:text="${hareket.miktar}">5</td>
+                <td th:text="${#temporals.format(hareket.islemTarihi, 'dd.MM.yyyy HH:mm')}">12.12.2026</td>
+                <td th:text="${hareket.aciklama}">Açıklama</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

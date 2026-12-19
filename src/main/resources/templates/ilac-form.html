@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${duzenlemeModu} ? 'İlaç Güncelle' : 'Yeni İlaç Ekle'">İlaç Formu</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('ilaclar')}"></div>
+
+<main class="kapsayici" style="max-width: 720px;">
+    <div class="baslik-satiri">
+        <h1 th:text="${duzenlemeModu} ? 'İlaç Bilgilerini Güncelle' : 'Yeni İlaç Ekle'">İlaç Formu</h1>
+        <a th:href="@{/ilaclar}" class="btn btn-sade">Listeye Dön</a>
+    </div>
+
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <form id="ilacForm"
+              th:action="${duzenlemeModu} ? @{/ilaclar/duzenle/{id}(id=${ilac.id})} : @{/ilaclar/yeni}"
+              th:object="${ilac}" method="post">
+
+            <div class="form-grup">
+                <label for="ilacAdi">İlaç Adı</label>
+                <input id="ilacAdi" type="text" th:field="*{ilacAdi}" required maxlength="150">
+                <div class="alan-hata" th:if="${#fields.hasErrors('ilacAdi')}" th:errors="*{ilacAdi}"></div>
+            </div>
+
+            <div class="form-grup">
+                <label for="barkod">Barkod</label>
+                <input id="barkod" type="text" th:field="*{barkod}" required maxlength="64">
+                <div class="alan-hata" th:if="${#fields.hasErrors('barkod')}" th:errors="*{barkod}"></div>
+            </div>
+
+            <div class="form-grup">
+                <label for="kategori">Kategori</label>
+                <input id="kategori" type="text" th:field="*{kategori}" required maxlength="100">
+                <div class="alan-hata" th:if="${#fields.hasErrors('kategori')}" th:errors="*{kategori}"></div>
+            </div>
+
+            <div class="iki-sutun">
+                <div class="form-grup">
+                    <label for="stokMiktari">Stok Miktarı</label>
+                    <input id="stokMiktari" type="number" min="0" th:field="*{stokMiktari}" required>
+                    <div class="alan-hata" th:if="${#fields.hasErrors('stokMiktari')}" th:errors="*{stokMiktari}"></div>
+                </div>
+
+                <div class="form-grup">
+                    <label for="minimumStok">Minimum Stok</label>
+                    <input id="minimumStok" type="number" min="0" th:field="*{minimumStok}" required>
+                    <div class="alan-hata" th:if="${#fields.hasErrors('minimumStok')}" th:errors="*{minimumStok}"></div>
+                </div>
+            </div>
+
+            <div class="iki-sutun">
+                <div class="form-grup">
+                    <label for="sonKullanmaTarihi">Son Kullanma Tarihi</label>
+                    <input id="sonKullanmaTarihi" type="date" th:field="*{sonKullanmaTarihi}" required>
+                    <div class="alan-hata" th:if="${#fields.hasErrors('sonKullanmaTarihi')}" th:errors="*{sonKullanmaTarihi}"></div>
+                </div>
+
+                <div class="form-grup">
+                    <label for="fiyat">Fiyat (TL)</label>
+                    <input id="fiyat" type="number" step="0.01" min="0" th:field="*{fiyat}" required>
+                    <div class="alan-hata" th:if="${#fields.hasErrors('fiyat')}" th:errors="*{fiyat}"></div>
+                </div>
+            </div>
+
+            <button id="kaydetBtn" type="submit" class="btn btn-birincil">Kaydet</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

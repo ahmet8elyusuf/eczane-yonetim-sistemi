@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İlaç Listesi - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+    <script th:src="@{/js/uygulama.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('ilaclar')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>İlaç Yönetimi</h1>
+        <a id="yeniIlacBtn" th:href="@{/ilaclar/yeni}" class="btn btn-birincil">+ Yeni İlaç Ekle</a>
+    </div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <form th:action="@{/ilaclar}" method="get" class="arama-cubugu">
+            <input id="aramaKutusu" name="arama" type="text" th:value="${arama}"
+                   placeholder="İlaç adı, barkod veya kategori ile ara...">
+            <button id="araBtn" type="submit" class="btn btn-ikincil">Ara</button>
+            <a id="temizleBtn" th:href="@{/ilaclar}" class="btn btn-sade">Temizle</a>
+        </form>
+
+        <p th:if="${#lists.isEmpty(ilaclar)}" style="color: #64748b;">Kayıtlı ilaç bulunamadı.</p>
+
+        <table id="ilacTablosu" th:if="${!#lists.isEmpty(ilaclar)}">
+            <thead>
+            <tr>
+                <th>İlaç Adı</th>
+                <th>Barkod</th>
+                <th>Kategori</th>
+                <th>Stok</th>
+                <th>Min. Stok</th>
+                <th>Son Kullanma Tarihi</th>
+                <th>Fiyat (TL)</th>
+                <th>Uyarılar</th>
+                <th>İşlemler</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ilac : ${ilaclar}" th:attr="data-barkod=${ilac.barkod}">
+                <td th:text="${ilac.ilacAdi}">Parol</td>
+                <td th:text="${ilac.barkod}">8690001</td>
+                <td th:text="${ilac.kategori}">Ağrı Kesici</td>
+                <td th:text="${ilac.stokMiktari}">20</td>
+                <td th:text="${ilac.minimumStok}">5</td>
+                <td th:text="${#temporals.format(ilac.sonKullanmaTarihi, 'dd.MM.yyyy')}">31.12.2027</td>
+                <td th:text="${#numbers.formatDecimal(ilac.fiyat, 1, 2)}">50.00</td>
+                <td>
+                    <span th:if="${ilac.kritikStokMu()}" class="rozet rozet-kritik">Kritik Stok</span>
+                    <span th:if="${ilac.sonKullanmaGecmisMi()}" class="rozet rozet-kritik">SKT Geçmiş</span>
+                    <span th:if="${!ilac.sonKullanmaGecmisMi() and ilac.sonKullanmaYaklasmisMi(sktGunSiniri)}"
+                          class="rozet rozet-skt">SKT Yakın</span>
+                    <span th:if="${!ilac.kritikStokMu() and !ilac.sonKullanmaYaklasmisMi(sktGunSiniri)}"
+                          class="rozet rozet-normal">Normal</span>
+                </td>
+                <td style="white-space: nowrap;">
+                    <a th:href="@{/ilaclar/duzenle/{id}(id=${ilac.id})}"
+                       class="btn btn-ikincil btn-kucuk duzenle-btn">Düzenle</a>
+                    <form th:action="@{/ilaclar/sil/{id}(id=${ilac.id})}" method="post" style="display: inline;"
+                          th:attr="onsubmit='return silmeOnayiAl(\'' + ${#strings.escapeJavaScript(ilac.ilacAdi)} + '\')'">
+                        <button type="submit" class="btn btn-tehlike btn-kucuk sil-btn">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

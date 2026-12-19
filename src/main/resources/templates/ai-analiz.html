@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Zekâ Test Ajanı - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('ai')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>Yapay Zekâ Destekli Test Ajanı</h1>
+        <form th:action="@{/ai-analiz/calistir}" method="post">
+            <button id="aiCalistirBtn" type="submit" class="btn btn-birincil">Gerçek AI Analizini Çalıştır</button>
+        </form>
+    </div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <div th:if="${!yapayZekaHazir}" class="mesaj mesaj-uyari">
+        Yapay zekâ API anahtarı (<code>AI_API_KEY</code>) yapılandırılmadığı için canlı AI analizi henüz etkin değildir.
+        <code>.env</code> dosyasına geçerli bir anahtar eklediğinizde gerçek model üzerinden test ve log analizi yapılır.
+    </div>
+
+    <section class="panel-kutu">
+        <h2>Son AI Test Analizi Raporu</h2>
+        <p th:if="${kayitliRapor == null}" style="color: #64748b;">
+            Henüz oluşturulmuş bir AI analiz raporu bulunmamaktadır.
+        </p>
+        <pre id="aiRaporIcerigi" th:if="${kayitliRapor != null}" th:text="${kayitliRapor}" class="rapor-onizleme"></pre>
+    </section>
+</main>
+</body>
+</html>

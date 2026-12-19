@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontrol Paneli - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('panel')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>Ana Kontrol Paneli</h1>
+        <div>
+            <a th:href="@{/ilaclar/yeni}" class="btn btn-birincil">+ Yeni İlaç Ekle</a>
+            <a th:href="@{/stok}" class="btn btn-ikincil">Stok Hareketi Yap</a>
+        </div>
+    </div>
+
+    <section class="kart-izgara">
+        <div id="kart-toplam-ilac" class="ozet-kart">
+            <div class="etiket">Toplam İlaç Çeşidi</div>
+            <div class="deger" th:text="${toplamIlacCesidi}">0</div>
+        </div>
+        <div id="kart-toplam-stok" class="ozet-kart">
+            <div class="etiket">Toplam Stok Adedi</div>
+            <div class="deger" th:text="${toplamStokAdedi}">0</div>
+        </div>
+        <div id="kart-kritik-stok" class="ozet-kart kritik">
+            <div class="etiket">Kritik Stok Uyarısı</div>
+            <div class="deger" th:text="${#lists.size(kritikIlaclar)}">0</div>
+        </div>
+        <div id="kart-skt-uyari" class="ozet-kart uyari">
+            <div class="etiket" th:text="'SKT Yaklaşan (' + ${sktGunSiniri} + ' Gün)'">SKT Yaklaşan</div>
+            <div class="deger" th:text="${#lists.size(sktYaklasanIlaclar)}">0</div>
+        </div>
+    </section>
+
+    <div class="iki-sutun">
+        <section id="kritik-stok-listesi" class="panel-kutu">
+            <h2>Kritik Stok Uyarıları</h2>
+            <p th:if="${#lists.isEmpty(kritikIlaclar)}" class="mesaj mesaj-basari">
+                Kritik stok seviyesinin altında ilaç bulunmamaktadır.
+            </p>
+            <table th:if="${!#lists.isEmpty(kritikIlaclar)}">
+                <thead>
+                <tr>
+                    <th>İlaç Adı</th>
+                    <th>Stok</th>
+                    <th>Min. Stok</th>
+                    <th>Durum</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ilac : ${kritikIlaclar}">
+                    <td th:text="${ilac.ilacAdi}">Parol</td>
+                    <td th:text="${ilac.stokMiktari}">3</td>
+                    <td th:text="${ilac.minimumStok}">10</td>
+                    <td><span class="rozet rozet-kritik">Kritik Stok</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="skt-uyari-listesi" class="panel-kutu">
+            <h2 th:text="'Son Kullanma Tarihi Yaklaşanlar (' + ${sktGunSiniri} + ' Gün)'">SKT Uyarıları</h2>
+            <p th:if="${#lists.isEmpty(sktYaklasanIlaclar)}" class="mesaj mesaj-basari">
+                Yaklaşan veya geçmiş son kullanma tarihli ilaç bulunmamaktadır.
+            </p>
+            <table th:if="${!#lists.isEmpty(sktYaklasanIlaclar)}">
+                <thead>
+                <tr>
+                    <th>İlaç Adı</th>
+                    <th>Son Kullanma Tarihi</th>
+                    <th>Durum</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ilac : ${sktYaklasanIlaclar}">
+                    <td th:text="${ilac.ilacAdi}">Majezik</td>
+                    <td th:text="${#temporals.format(ilac.sonKullanmaTarihi, 'dd.MM.yyyy')}">01.01.2027</td>
+                    <td>
+                        <span th:if="${ilac.sonKullanmaGecmisMi()}" class="rozet rozet-kritik">Süresi Dolmuş</span>
+                        <span th:unless="${ilac.sonKullanmaGecmisMi()}" class="rozet rozet-skt">SKT Yaklaşıyor</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <section id="son-hareketler-listesi" class="panel-kutu">
+        <h2>Son Stok Hareketleri</h2>
+        <p th:if="${#lists.isEmpty(sonHareketler)}" style="color: #64748b;">Henüz stok hareketi kaydı bulunmamaktadır.</p>
+        <table th:if="${!#lists.isEmpty(sonHareketler)}">
+            <thead>
+            <tr>
+                <th>İlaç</th>
+                <th>Hareket Türü</th>
+                <th>Miktar</th>
+                <th>Tarih</th>
+                <th>Açıklama</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hareket : ${sonHareketler}">
+                <td th:text="${hareket.ilac.ilacAdi}">Parol</td>
+                <td>
+                    <span th:classappend="${hareket.hareketTuru.name() == 'GIRIS'} ? 'rozet-normal' : 'rozet-kritik'"
+                          class="rozet" th:text="${hareket.hareketTuru.etiket}">Stok Girişi</span>
+                </td>
+                <td th:text="${hareket.miktar}">10</td>
+                <td th:text="${#temporals.format(hareket.islemTarihi, 'dd.MM.yyyy HH:mm')}">12.12.2026</td>
+                <td th:text="${hareket.aciklama}">Açıklama</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
