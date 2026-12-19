@@ -127,5 +127,36 @@ class ServisVeControllerEntegrasyonTest {
                 .andExpect(redirectedUrl("/stok"));
 
         assertThat(ilacServisi.ilacGetir(kayitliIlac.getId()).getStokMiktari()).isEqualTo(25);
+
+        mockMvc.perform(post("/stok/azalt")
+                        .with(csrf())
+                        .param("ilacId", kayitliIlac.getId().toString())
+                        .param("miktar", "3")
+                        .param("aciklama", "MVC Stok Çıkışı"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/stok"));
+
+        assertThat(ilacServisi.ilacGetir(kayitliIlac.getId()).getStokMiktari()).isEqualTo(22);
+
+        mockMvc.perform(post("/ilaclar/duzenle/" + kayitliIlac.getId())
+                        .with(csrf())
+                        .param("ilacAdi", "Nurofen Cold Güncel")
+                        .param("barkod", "8699111222333")
+                        .param("kategori", "Soğuk Algınlığı")
+                        .param("stokMiktari", "22")
+                        .param("minimumStok", "5")
+                        .param("sonKullanmaTarihi", LocalDate.now().plusMonths(6).toString())
+                        .param("fiyat", "110.00"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ilaclar"));
+
+        assertThat(ilacServisi.ilacGetir(kayitliIlac.getId()).getIlacAdi()).isEqualTo("Nurofen Cold Güncel");
+
+        mockMvc.perform(post("/ilaclar/sil/" + kayitliIlac.getId())
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ilaclar"));
+
+        assertThat(ilacDeposu.findById(kayitliIlac.getId())).isEmpty();
     }
 }

@@ -28,12 +28,11 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         bekle.until(ExpectedConditions.urlContains("/ilaclar/yeni"));
         sayfaYuklenmesiniBekle();
 
-        WebElement adAlani = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("ilacAdi")));
-        adAlani.sendKeys("Dolorex 50 mg");
-        tarayici.findElement(By.id("barkod")).sendKeys("8699000555111");
-        tarayici.findElement(By.id("kategori")).sendKeys("Ağrı Kesici");
-        sayiAlaniniDoldur(By.id("stokMiktari"), "30");
-        sayiAlaniniDoldur(By.id("minimumStok"), "10");
+        alaniDoldur(By.id("ilacAdi"), "Dolorex 50 mg");
+        alaniDoldur(By.id("barkod"), "8699000555111");
+        alaniDoldur(By.id("kategori"), "Ağrı Kesici");
+        alaniDoldur(By.id("stokMiktari"), "30");
+        alaniDoldur(By.id("minimumStok"), "10");
         ((JavascriptExecutor) tarayici).executeScript(
                 "var skt = document.getElementById('sonKullanmaTarihi');"
                         + "skt.value = '2028-12-31';"
@@ -43,7 +42,7 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
                         + "fiyat.value = '120.50';"
                         + "fiyat.dispatchEvent(new Event('input', {bubbles: true}));"
                         + "fiyat.dispatchEvent(new Event('change', {bubbles: true}));");
-        guvenliTikla(By.id("kaydetBtn"));
+        formuGonder(By.id("ilacForm"));
 
         bekle.until(ExpectedConditions.not(ExpectedConditions.urlContains("/yeni")));
         sayfaYuklenmesiniBekle();
@@ -65,10 +64,8 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         bekle.until(ExpectedConditions.urlContains("/ilaclar/duzenle"));
         sayfaYuklenmesiniBekle();
 
-        WebElement adAlani = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("ilacAdi")));
-        adAlani.clear();
-        adAlani.sendKeys("Arveles 25 mg Güncel");
-        guvenliTikla(By.id("kaydetBtn"));
+        alaniDoldur(By.id("ilacAdi"), "Arveles 25 mg Güncel");
+        formuGonder(By.id("ilacForm"));
 
         bekle.until(ExpectedConditions.not(ExpectedConditions.urlContains("/duzenle")));
         sayfaYuklenmesiniBekle();
@@ -77,7 +74,7 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         assertThat(tarayici.findElement(By.id("ilacTablosu")).getText()).contains("Arveles 25 mg Güncel");
     }
 
-    // اختبار حذف دواء عبر الواجهة مع تأكيد الحذف
+    // اختبار حذف دواء عبر الواجهة مع تأكيد الحذف الفعلي
     @Test
     @DisplayName("3. İlaç silme testi ilacı listeden kaldırmalıdır")
     void ilacSilmeTesti() {
@@ -87,7 +84,9 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         basariliGirisYap();
         menudenGit(By.id("nav-ilaclar"), "/ilaclar");
 
-        guvenliTikla(By.cssSelector(".sil-btn"));
+        // النقر الفعلي على زر الحذف لتشغيل نافذة التأكيد بشكل طبيعي دون حظر JavaScript
+        WebElement silBtn = bekle.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".sil-btn")));
+        silBtn.click();
 
         Alert onayKutusu = bekle.until(ExpectedConditions.alertIsPresent());
         onayKutusu.accept();
@@ -110,8 +109,8 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         basariliGirisYap();
         menudenGit(By.id("nav-ilaclar"), "/ilaclar");
 
-        bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("aramaKutusu"))).sendKeys("Klamoks");
-        guvenliTikla(By.id("araBtn"));
+        alaniDoldur(By.id("aramaKutusu"), "Klamoks");
+        formuGonder(By.cssSelector("form.arama-cubugu"));
         bekle.until(ExpectedConditions.urlContains("arama=Klamoks"));
         sayfaYuklenmesiniBekle();
         bekle.until(ExpectedConditions.numberOfElementsToBe(By.cssSelector("#ilacTablosu tbody tr"), 1));

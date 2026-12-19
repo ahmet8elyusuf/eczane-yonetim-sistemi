@@ -24,7 +24,7 @@ public class GuvenlikYapilandirmasi {
     public SecurityFilterChain guvenlikFiltreZinciri(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(yetki -> yetki
-                        .requestMatchers("/giris", "/css/**", "/js/**", "/hata").permitAll()
+                        .requestMatchers("/giris", "/css/**", "/js/**", "/hata", "/error").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

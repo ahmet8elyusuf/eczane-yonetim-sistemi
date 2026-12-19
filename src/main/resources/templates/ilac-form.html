@@ -57,13 +57,17 @@
             <div class="iki-sutun">
                 <div class="form-grup">
                     <label for="sonKullanmaTarihi">Son Kullanma Tarihi</label>
-                    <input id="sonKullanmaTarihi" type="date" th:field="*{sonKullanmaTarihi}" required>
+                    <input id="sonKullanmaTarihi" name="sonKullanmaTarihi" type="date"
+                           th:value="${ilac.sonKullanmaTarihi != null ? #temporals.format(ilac.sonKullanmaTarihi, 'yyyy-MM-dd') : ''}"
+                           required>
                     <div class="alan-hata" th:if="${#fields.hasErrors('sonKullanmaTarihi')}" th:errors="*{sonKullanmaTarihi}"></div>
                 </div>
 
                 <div class="form-grup">
                     <label for="fiyat">Fiyat (TL)</label>
-                    <input id="fiyat" type="number" step="0.01" min="0" th:field="*{fiyat}" required>
+                    <input id="fiyat" name="fiyat" type="number" step="0.01" min="0"
+                           th:value="${ilac.fiyat != null ? ilac.fiyat.toPlainString() : ''}"
+                           required>
                     <div class="alan-hata" th:if="${#fields.hasErrors('fiyat')}" th:errors="*{fiyat}"></div>
                 </div>
             </div>

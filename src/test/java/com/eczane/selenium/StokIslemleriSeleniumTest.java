@@ -29,9 +29,9 @@ class StokIslemleriSeleniumTest extends TemelSeleniumTest {
 
         new Select(bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("artirIlacId"))))
                 .selectByValue(ilac.getId().toString());
-        sayiAlaniniDoldur(By.id("artirMiktar"), "7");
-        tarayici.findElement(By.id("artirAciklama")).sendKeys("Selenium stok girişi");
-        guvenliTikla(By.id("stokArtirBtn"));
+        alaniDoldur(By.id("artirMiktar"), "7");
+        alaniDoldur(By.id("artirAciklama"), "Selenium stok girişi");
+        formuGonder(By.id("stokArtirForm"));
 
         sayfaYuklenmesiniBekle();
         WebElement mesaj = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("basariMesaji")));
@@ -53,9 +53,9 @@ class StokIslemleriSeleniumTest extends TemelSeleniumTest {
 
         new Select(bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("azaltIlacId"))))
                 .selectByValue(ilac.getId().toString());
-        sayiAlaniniDoldur(By.id("azaltMiktar"), "4");
-        tarayici.findElement(By.id("azaltAciklama")).sendKeys("Selenium satış çıkışı");
-        guvenliTikla(By.id("stokAzaltBtn"));
+        alaniDoldur(By.id("azaltMiktar"), "4");
+        alaniDoldur(By.id("azaltAciklama"), "Selenium satış çıkışı");
+        formuGonder(By.id("stokAzaltForm"));
 
         sayfaYuklenmesiniBekle();
         WebElement mesaj = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("basariMesaji")));

@@ -128,11 +128,19 @@ abstract class TemelSeleniumTest {
         ((JavascriptExecutor) tarayici).executeScript("arguments[0].click();", eleman);
     }
 
-    // تعبئة حقول الأرقام بشكل موثوق عبر مسح القيمة السابقة أولاً
-    protected void sayiAlaniniDoldur(By secici, String deger) {
+    // تعبئة حقول الإدخال النصية أو الرقمية مع التحقق من ثبات القيمة داخل المتصفح
+    protected void alaniDoldur(By secici, String deger) {
         WebElement alan = bekle.until(ExpectedConditions.visibilityOfElementLocated(secici));
         alan.clear();
         alan.sendKeys(deger);
+        bekle.until(ExpectedConditions.attributeToBe(secici, "value", deger));
+    }
+
+    // إرسال النموذج مباشرةً بعد التحقق من صلاحيته لضمان عدم تعثر النقر في المتصفح غير المرئي
+    protected void formuGonder(By formSecici) {
+        sayfaYuklenmesiniBekle();
+        WebElement form = bekle.until(ExpectedConditions.presenceOfElementLocated(formSecici));
+        form.submit();
     }
 
     // تسجيل الدخول في المتصفح دون انتظار التحويل (لاختبار الدخول الخاطئ أيضاً)
