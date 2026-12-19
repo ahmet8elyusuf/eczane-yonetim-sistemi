@@ -64,7 +64,8 @@
                     <a th:href="@{/ilaclar/duzenle/{id}(id=${ilac.id})}"
                        class="btn btn-ikincil btn-kucuk duzenle-btn">Düzenle</a>
                     <form th:action="@{/ilaclar/sil/{id}(id=${ilac.id})}" method="post" style="display: inline;"
-                          th:attr="onsubmit='return silmeOnayiAl(\'' + ${#strings.escapeJavaScript(ilac.ilacAdi)} + '\')'">
+                          th:attr="data-ilac-adi=${ilac.ilacAdi}"
+                          onsubmit="return silmeOnayiGoster(this, this.getAttribute('data-ilac-adi'))">
                         <button type="submit" class="btn btn-tehlike btn-kucuk sil-btn">Sil</button>
                     </form>
                 </td>
@@ -73,5 +74,16 @@
         </table>
     </section>
 </main>
+
+<div id="silmeOnayKutusu" class="onay-kaplama" role="dialog" aria-modal="true" aria-labelledby="silmeOnayBaslik">
+    <div class="onay-kutu">
+        <h3 id="silmeOnayBaslik">İlaç Silme Onayı</h3>
+        <p id="silmeOnayMesaji">Bu ilacı silmek istediğinize emin misiniz?</p>
+        <div class="onay-dugmeler">
+            <button id="silmeIptalBtn" type="button" class="btn btn-sade" onclick="silmeyiIptalEt()">İptal</button>
+            <button id="silmeOnaylaBtn" type="button" class="btn btn-tehlike" onclick="silmeyiOnayla()">Evet, Sil</button>
+        </div>
+    </div>
+</div>
 </body>
 </html>

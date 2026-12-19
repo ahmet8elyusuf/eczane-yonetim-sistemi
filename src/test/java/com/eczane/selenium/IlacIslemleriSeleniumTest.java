@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
@@ -84,15 +83,12 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         basariliGirisYap();
         menudenGit(By.id("nav-ilaclar"), "/ilaclar");
 
-        // النقر الفعلي على زر الحذف لتشغيل نافذة التأكيد بشكل طبيعي دون حظر JavaScript
-        bekle.until(driver -> Boolean.TRUE.equals(
-                ((JavascriptExecutor) driver).executeScript("return typeof silmeOnayiAl === 'function';")));
-        WebElement silBtn = bekle.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".sil-btn")));
-        ((JavascriptExecutor) tarayici).executeScript("arguments[0].scrollIntoView({block: 'center'});", silBtn);
-        silBtn.click();
+        // النقر على زر الحذف لفتح نافذة التأكيد ثم تأكيد الحذف الفعلي
+        guvenliTikla(By.cssSelector(".sil-btn"));
 
-        Alert onayKutusu = bekle.until(ExpectedConditions.alertIsPresent());
-        onayKutusu.accept();
+        WebElement onayKutusu = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("silmeOnayKutusu")));
+        assertThat(onayKutusu.getText()).contains("Silinecek İlaç");
+        guvenliTikla(By.id("silmeOnaylaBtn"));
 
         sayfaYuklenmesiniBekle();
         WebElement mesaj = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("basariMesaji")));

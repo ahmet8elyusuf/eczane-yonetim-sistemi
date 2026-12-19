@@ -358,3 +358,43 @@ tr:hover {
     font-family: Consolas, monospace;
     font-size: 0.88rem;
 }
+
+.onay-kaplama {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.onay-kaplama.acik {
+    display: flex;
+}
+
+.onay-kutu {
+    background: #ffffff;
+    border-radius: 10px;
+    max-width: 420px;
+    width: 100%;
+    padding: 1.5rem;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+}
+
+.onay-kutu h3 {
+    margin-bottom: 0.6rem;
+    color: var(--metin);
+}
+
+.onay-kutu p {
+    color: var(--metin-soluk);
+    margin-bottom: 1.25rem;
+}
+
+.onay-dugmeler {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+}
