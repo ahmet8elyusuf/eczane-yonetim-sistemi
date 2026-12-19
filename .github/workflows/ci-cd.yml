@@ -47,6 +47,10 @@ jobs:
           chmod +x mvnw
           ./mvnw -B test -Dgroups=birim
 
+      - name: Birim Test Sonuçlarını Yazdır
+        if: always()
+        run: cat target/surefire-reports/*.txt || true
+
       - name: Birim Test Raporlarını Yükle
         if: always()
         uses: actions/upload-artifact@v4
@@ -93,6 +97,10 @@ jobs:
           chmod +x mvnw
           ./mvnw -B test -Dgroups=entegrasyon
 
+      - name: Entegrasyon Test Sonuçlarını Yazdır
+        if: always()
+        run: cat target/surefire-reports/*.txt || true
+
       - name: Entegrasyon Test Raporlarını Yükle
         if: always()
         uses: actions/upload-artifact@v4
@@ -115,13 +123,26 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Chrome Sürümünü Kontrol Et
-        run: google-chrome --version
+      - name: Chrome ve ChromeDriver Ortamını Kontrol Et
+        run: |
+          google-chrome --version
+          echo "CHROMEWEBDRIVER=${CHROMEWEBDRIVER:-yok}"
+          if [ -n "$CHROMEWEBDRIVER" ] && [ -f "$CHROMEWEBDRIVER/chromedriver" ]; then
+            "$CHROMEWEBDRIVER/chromedriver" --version
+          fi
 
       - name: Selenium Arayüz Testlerini Çalıştır
         run: |
           chmod +x mvnw
-          ./mvnw -B test -Dgroups=selenium
+          if [ -n "$CHROMEWEBDRIVER" ] && [ -f "$CHROMEWEBDRIVER/chromedriver" ]; then
+            ./mvnw -B test -Dgroups=selenium -Dwebdriver.chrome.driver="$CHROMEWEBDRIVER/chromedriver"
+          else
+            ./mvnw -B test -Dgroups=selenium
+          fi
+
+      - name: Selenium Test Sonuçlarını Yazdır
+        if: always()
+        run: cat target/surefire-reports/*.txt || true
 
       - name: Selenium Test Raporlarını Yükle
         if: always()
