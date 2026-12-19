@@ -12,7 +12,7 @@ public class AiTestAjaniCalistirici {
 
         String saglayici = degerOku("AI_PROVIDER", "gemini");
         String apiAnahtari = degerOku("AI_API_KEY", "");
-        String model = degerOku("AI_MODEL", "gemini-2.0-flash");
+        String model = degerOku("AI_MODEL", "gemini-3.5-flash-lite");
         String apiAdresi = degerOku("AI_API_URL", "");
 
         AiTestAjaniServisi servis = new AiTestAjaniServisi(saglayici, apiAnahtari, model, apiAdresi);

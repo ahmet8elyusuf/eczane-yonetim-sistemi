@@ -16,7 +16,7 @@ class AiTestAjaniBirimTest {
     @Test
     @DisplayName("API anahtarı yokken AI ajanı sahte rapor üretmemeli ve açık uyarı dönmelidir")
     void apiAnahtariYokkenDurustUyariDoner() {
-        AiTestAjaniServisi ajan = new AiTestAjaniServisi("gemini", "", "gemini-2.0-flash", "");
+        AiTestAjaniServisi ajan = new AiTestAjaniServisi("gemini", "", "gemini-3.5-flash-lite", "");
 
         assertThat(ajan.yapayZekaHazirMi()).isFalse();
 
@@ -29,7 +29,7 @@ class AiTestAjaniBirimTest {
     @Test
     @DisplayName("Proje bağlamı toplama mevcut gereksinim ve test dosyalarını okumalıdır")
     void projeBaglamiOkumaCalisir() throws Exception {
-        AiTestAjaniServisi ajan = new AiTestAjaniServisi("gemini", "", "gemini-2.0-flash", "");
+        AiTestAjaniServisi ajan = new AiTestAjaniServisi("gemini", "", "gemini-3.5-flash-lite", "");
 
         String baglam = ajan.projeBaglaminiTopla(Paths.get("."));
 

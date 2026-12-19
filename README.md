@@ -94,7 +94,10 @@ Herhangi bir aşama başarısız olursa sonraki aşamalar durdurulur.
 - `AI_API_KEY` ve `RENDER_DEPLOY_HOOK` değerleri GitHub Repository Secrets üzerinden okunur.
 
 ## 14. Deploy Bilgileri
-Üretim dağıtımı için [`Dockerfile`](Dockerfile) hazırlanmıştır. Tüm CI/CD aşamaları (`AI Agent Test` dahil) başarıyla tamamlandığında `deploy` işi uygulama JAR dosyasını üretir ve `RENDER_DEPLOY_HOOK` tanımlıysa Render dağıtımını tetikler.
+Üretim dağıtımı için [`Dockerfile`](Dockerfile) hazırlanmıştır. Tüm CI/CD aşamaları (`Build` -> `Unit Test` -> `Integration Test` -> `Selenium E2E Test` -> `AI Agent Test`) başarıyla tamamlandığında `deploy` işi:
+- Üretim JAR paketini (`eczane-yonetim-sistemi-1.0.0.jar`) derler ve **GitHub Releases** üzerinde yayınlar,
+- Docker imajını **GitHub Container Registry (GHCR)** (`ghcr.io/ahmet8elyusuf/eczane-yonetim-sistemi:latest`) üzerine yükler,
+- Opsiyonel olarak `RENDER_DEPLOY_HOOK` tanımlıysa harici bulut dağıtımını da tetikler.
 
 ## 15. Test Sonuçları
 Son tam yerel test koşumunda (`./mvnw clean test`):

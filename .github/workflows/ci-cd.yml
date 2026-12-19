@@ -22,14 +22,9 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Projeyi Derle
+      - name: Bağımlılıkları Hazırla ve Projeyi Derle
         run: |
-          if command -v mvn >/dev/null 2>&1; then
-            mvn -B clean test-compile
-          else
-            chmod +x mvnw
-            ./mvnw -B clean test-compile
-          fi
+          mvn -B -s .github/maven-settings.xml -Dhttp.keepAlive=false dependency:go-offline clean test-compile
 
   unit-test:
     name: 2. Unit Test (Birim Testleri)
@@ -47,17 +42,18 @@ jobs:
           cache: 'maven'
 
       - name: JUnit 5 & Mockito Birim Testlerini Çalıştır
-        run: |
-          if command -v mvn >/dev/null 2>&1; then
-            mvn -B test -Dgroups=birim
-          else
-            chmod +x mvnw
-            ./mvnw -B test -Dgroups=birim
-          fi
+        run: mvn -B -s .github/maven-settings.xml -Dhttp.keepAlive=false test -Dgroups=birim
 
       - name: Birim Test Sonuçlarını Yazdır
         if: always()
-        run: cat target/surefire-reports/*.txt || true
+        run: |
+          cat target/surefire-reports/*.txt || true
+          {
+            echo "## Unit Test Sonuçları"
+            echo '```'
+            cat target/surefire-reports/*.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Birim Test Raporlarını Yükle
         if: always()
@@ -101,13 +97,7 @@ jobs:
           TEST_DB_USERNAME: test_user
           TEST_DB_PASSWORD: test_password
           TEST_DB_DRIVER: org.postgresql.Driver
-        run: |
-          if command -v mvn >/dev/null 2>&1; then
-            mvn -B test -Dgroups=entegrasyon
-          else
-            chmod +x mvnw
-            ./mvnw -B test -Dgroups=entegrasyon
-          fi
+        run: mvn -B -s .github/maven-settings.xml -Dhttp.keepAlive=false test -Dgroups=entegrasyon
 
       - name: Entegrasyon Test Sonuçlarını Yazdır
         if: always()
@@ -152,20 +142,15 @@ jobs:
 
       - name: Selenium Arayüz Testlerini Çalıştır
         run: |
-          MVN_CMD="mvn"
-          if ! command -v mvn >/dev/null 2>&1; then
-            chmod +x mvnw
-            MVN_CMD="./mvnw"
-          fi
           CHROME_MAJOR=$(google-chrome --version | grep -oE '[0-9]+' | head -n1 || true)
           DRIVER_MAJOR=""
           if [ -n "$CHROMEWEBDRIVER" ] && [ -f "$CHROMEWEBDRIVER/chromedriver" ]; then
             DRIVER_MAJOR=$("$CHROMEWEBDRIVER/chromedriver" --version | grep -oE '[0-9]+' | head -n1 || true)
           fi
           if [ -n "$CHROME_MAJOR" ] && [ "$CHROME_MAJOR" = "$DRIVER_MAJOR" ]; then
-            $MVN_CMD -B test -Dgroups=selenium -Dwebdriver.chrome.driver="$CHROMEWEBDRIVER/chromedriver"
+            mvn -B -s .github/maven-settings.xml -Dhttp.keepAlive=false test -Dgroups=selenium -Dwebdriver.chrome.driver="$CHROMEWEBDRIVER/chromedriver"
           else
-            $MVN_CMD -B test -Dgroups=selenium
+            mvn -B -s .github/maven-settings.xml -Dhttp.keepAlive=false test -Dgroups=selenium
           fi
 
       - name: Selenium Test Sonuçlarını Yazdır
@@ -208,17 +193,19 @@ jobs:
           path: target/surefire-reports/
           merge-multiple: true
 
-      - name: Gerçek Yapay Zekâ Test Ajanını Çalıştır
+      - name: Gerçek Yapay Zekâ Test Ajanını Çalıştır (Gemini)
         env:
           AI_PROVIDER: ${{ vars.AI_PROVIDER || 'gemini' }}
-          AI_MODEL: ${{ vars.AI_MODEL || 'gemini-2.0-flash' }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'gemini-3.5-flash-lite' }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
         run: |
-          if command -v mvn >/dev/null 2>&1; then
-            mvn -B test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
-          else
-            chmod +x mvnw
-            ./mvnw -B test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
+          mvn -B -s .github/maven-settings.xml -Dhttp.keepAlive=false -Djava.net.preferIPv4Stack=true test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
+
+      - name: AI Analiz Raporunu Özete Ekle
+        if: always()
+        run: |
+          if [ -f raporlar/ai-ajan-raporu.md ]; then
+            cat raporlar/ai-ajan-raporu.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: AI Analiz Raporunu Yükle
@@ -229,10 +216,13 @@ jobs:
           path: raporlar/ai-ajan-raporu.md
 
   deploy:
-    name: 6. Deploy (Paketleme ve Dağıtım)
+    name: 6. Deploy (GitHub Packages & Release)
     needs: ai-agent-test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
     steps:
       - name: Depoyu İndir
         uses: actions/checkout@v4
@@ -245,27 +235,49 @@ jobs:
           cache: 'maven'
 
       - name: Üretim JAR Paketini Oluştur
-        run: |
-          if command -v mvn >/dev/null 2>&1; then
-            mvn -B package -DskipTests
-          else
-            chmod +x mvnw
-            ./mvnw -B package -DskipTests
-          fi
+        run: mvn -B -s .github/maven-settings.xml -Dhttp.keepAlive=false package -DskipTests
 
-      - name: Uygulama JAR Paketini Yükle
+      - name: Uygulama JAR Paketini Artifact Olarak Yükle
         uses: actions/upload-artifact@v4
         with:
           name: eczane-yonetim-sistemi-jar
           path: target/*.jar
 
-      - name: Render Üzerine Deploy Tetikle (Deploy Hook Tanımlıysa)
+      - name: GitHub Container Registry (GHCR) Oturum Aç
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker İmajını Derle ve GHCR'ye Yayınla
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/eczane-yonetim-sistemi:latest
+            ghcr.io/${{ github.repository_owner }}/eczane-yonetim-sistemi:sha-${{ github.run_number }}
+
+      - name: GitHub Release Olarak Üretim JAR Yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Eczane Yönetim Sistemi v1.0.${{ github.run_number }}
+          body: |
+            Tüm Build, Unit, PostgreSQL Integration, Selenium E2E ve Gemini AI Agent Test aşamaları başarıyla geçilerek otomatik yayınlandı.
+            - Docker İmajı: `ghcr.io/${{ github.repository_owner }}/eczane-yonetim-sistemi:latest`
+          files: target/eczane-yonetim-sistemi-1.0.0.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Opsiyonel Render Deploy Hook Tetikle
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           if [ -n "$RENDER_DEPLOY_HOOK" ]; then
             curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
-            echo "Deploy isteği başarıyla gönderildi."
+            echo "Render deploy isteği gönderildi."
           else
-            echo "RENDER_DEPLOY_HOOK secret tanımlı değil; derlenmiş JAR artifact olarak saklandı."
+            echo "GitHub Container Registry (GHCR) ve GitHub Release dağıtımı tamamlandı."
           fi

@@ -85,7 +85,10 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         menudenGit(By.id("nav-ilaclar"), "/ilaclar");
 
         // النقر الفعلي على زر الحذف لتشغيل نافذة التأكيد بشكل طبيعي دون حظر JavaScript
+        bekle.until(driver -> Boolean.TRUE.equals(
+                ((JavascriptExecutor) driver).executeScript("return typeof silmeOnayiAl === 'function';")));
         WebElement silBtn = bekle.until(ExpectedConditions.elementToBeClickable(By.cssSelector(".sil-btn")));
+        ((JavascriptExecutor) tarayici).executeScript("arguments[0].scrollIntoView({block: 'center'});", silBtn);
         silBtn.click();
 
         Alert onayKutusu = bekle.until(ExpectedConditions.alertIsPresent());

@@ -27,9 +27,7 @@ import org.springframework.stereotype.Service;
 public class AiTestAjaniServisi {
 
     private final ObjectMapper jsonDonusturucu = new ObjectMapper();
-    private final HttpClient httpIstemcisi = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(15))
-            .build();
+    private final HttpClient httpIstemcisi;
 
     private String saglayici;
     private String apiAnahtari;
@@ -39,8 +37,12 @@ public class AiTestAjaniServisi {
     public AiTestAjaniServisi(
             @Value("${eczane.ai.provider:gemini}") String saglayici,
             @Value("${eczane.ai.api-key:}") String apiAnahtari,
-            @Value("${eczane.ai.model:gemini-2.0-flash}") String modelAdi,
+            @Value("${eczane.ai.model:gemini-3.5-flash-lite}") String modelAdi,
             @Value("${eczane.ai.api-url:}") String ozelApiAdresi) {
+        System.setProperty("java.net.preferIPv4Stack", "true");
+        this.httpIstemcisi = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(30))
+                .build();
         this.saglayici = saglayici;
         this.apiAnahtari = apiAnahtari;
         this.modelAdi = modelAdi;
