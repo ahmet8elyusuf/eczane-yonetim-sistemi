@@ -56,9 +56,14 @@ public class AiTestSenaryoCalistirici {
 
             baglam = new SpringApplicationBuilder(EczaneUygulamasi.class)
                     .profiles("test")
+                    .registerShutdownHook(false)
                     .run(
                             "--server.port=0",
                             "--spring.main.banner-mode=off",
+                            "--spring.main.register-shutdown-hook=false",
+                            "--spring.jmx.enabled=false",
+                            "--spring.application.admin.enabled=false",
+                            "--spring.datasource.hikari.register-mbeans=false",
                             "--spring.datasource.url=jdbc:h2:mem:" + dbAdi + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
                             "--spring.datasource.username=sa",
                             "--spring.datasource.password=",

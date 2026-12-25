@@ -93,6 +93,7 @@ public class AiTestAjaniServisi {
             String calistirmaOzeti;
             String uygulamaLoglari;
             String tabloBolumu = "";
+            boolean tumSenaryolarBasarili = true;
 
             if (!senaryolar.isEmpty()) {
                 // الخطوة 2: تشغيل السيناريوهات المولدة فعلياً داخل بيئة اختبار H2 معزولة وآمنة
@@ -101,6 +102,10 @@ public class AiTestAjaniServisi {
                 calistirmaOzeti = yurutmeOzetiniMetneCevir(yurutme);
                 uygulamaLoglari = yurutme.uygulamaLoglari();
                 tabloBolumu = yurutmeTablosuOlustur(yurutme);
+                // إذا فشل أي سيناريو اختباري يُعتبر التحقق فاشلاً لإيقاف خط أنابيب CI/CD
+                tumSenaryolarBasarili = !yurutme.sonuclar().isEmpty()
+                        && yurutme.sonuclar().stream()
+                        .allMatch(AiTestSenaryoCalistirici.SenaryoCalistirmaSonucu::basarili);
             } else {
                 calistirmaOzeti = "Modelden çalıştırılabilir JSON senaryosu ayrıştırılamadı (yalnızca statik analiz yapıldı).";
                 uygulamaLoglari = "Ek izole uygulama logu üretilmedi.";
@@ -111,7 +116,7 @@ public class AiTestAjaniServisi {
             String yanitMetni = modeleGonder(raporIstemi);
             String tamIcerik = tabloBolumu.isEmpty() ? yanitMetni : tabloBolumu + "\n\n" + yanitMetni;
             raporDosyasinaYaz(projeKoku, tamIcerik);
-            return new AiAnalizSonucu(true, saglayici, modelAdi, tamIcerik);
+            return new AiAnalizSonucu(tumSenaryolarBasarili, saglayici, modelAdi, tamIcerik);
         } catch (Exception hata) {
             return new AiAnalizSonucu(
                     false,

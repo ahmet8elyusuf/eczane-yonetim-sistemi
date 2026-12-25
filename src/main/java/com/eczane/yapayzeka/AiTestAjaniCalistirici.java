@@ -20,10 +20,11 @@ public class AiTestAjaniCalistirici {
 
         System.out.println("=== YAPAY ZEKÂ TEST AJANI ===");
         System.out.println("Sağlayıcı: " + sonuc.saglayici() + " | Model: " + sonuc.model());
-        System.out.println("Durum: " + (sonuc.basarili() ? "BAŞARILI" : "ÇALIŞTIRILAMADI"));
+        System.out.println("Durum: " + (sonuc.basarili() ? "BAŞARILI" : "BAŞARISIZ"));
         System.out.println(sonuc.icerik());
 
-        if (!sonuc.basarili()) {
+        if (!sonuc.basarili() || !sonuc.icerik().contains("İzole Test Ortamında Çalıştırılan Senaryolar")) {
+            System.err.println("AI Agent test senaryoları başarısız oldu veya çalıştırılamadı; CI/CD pipeline durduruluyor.");
             System.exit(1);
         }
     }
