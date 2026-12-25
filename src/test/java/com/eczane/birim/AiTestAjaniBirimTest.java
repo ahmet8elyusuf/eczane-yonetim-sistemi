@@ -1,6 +1,7 @@
 package com.eczane.birim;
 
 import com.eczane.yapayzeka.AiTestAjaniServisi;
+import com.eczane.yapayzeka.AiTestSenaryoCalistirici;
 import com.sun.net.httpserver.HttpServer;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -8,6 +9,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -132,6 +135,67 @@ class AiTestAjaniBirimTest {
             assertThat(sonuc.icerik()).contains("429");
         } finally {
             hataSunucusu.stop(0);
+        }
+    }
+
+    // 6. اختبار توليد السيناريوهات بصيغة JSON وتشغيلها وتحليل النتائج والسجلات في التقرير النهائي
+    @Test
+    @DisplayName("6. AI ajanı ürettiği JSON senaryolarını çalıştırıp logları analiz raporuna dahil etmelidir")
+    void aiSenaryoUretirCalistirirVeLogAnaliziRaporlar(@TempDir Path geciciProje) throws Exception {
+        Files.createDirectories(geciciProje.resolve("src/test/java"));
+        AtomicInteger cagriSayisi = new AtomicInteger(0);
+        AtomicReference<String> sonIstekMetni = new AtomicReference<>();
+
+        HttpServer aiSunucusu = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        aiSunucusu.createContext("/gemini", istek -> {
+            int sira = cagriSayisi.incrementAndGet();
+            sonIstekMetni.set(new String(istek.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            String yanitMetni = sira == 1
+                    ? """
+                      [{"ad":"Yetkisiz kullanıcı erişimi","rol":"PERSONEL","metot":"GET","yol":"/kullanicilar","parametreler":{},"beklenenDurum":403,"beklenenYonlendirme":"","beklenenIcerik":"Yetkisiz"}]
+                      """
+                    : "### 1. Proje Gereksinimleri Analizi\\nÇalıştırılan senaryo ve uygulama logları incelendi: 1/1 başarılı.";
+            String govde = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
+                    + new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(yanitMetni)
+                    + "}]}}]}";
+            byte[] baytlar = govde.getBytes(StandardCharsets.UTF_8);
+            istek.getResponseHeaders().add("Content-Type", "application/json; charset=UTF-8");
+            istek.sendResponseHeaders(200, baytlar.length);
+            try (OutputStream cikti = istek.getResponseBody()) {
+                cikti.write(baytlar);
+            }
+        });
+        aiSunucusu.start();
+
+        AiTestSenaryoCalistirici sahteCalistirici = new AiTestSenaryoCalistirici() {
+            @Override
+            public TestOrtamYurutmeRaporu guvenliTestOrtamindaCalistir(
+                    List<AiTestSenaryosu> senaryolar, Path projeKoku) {
+                return new TestOrtamYurutmeRaporu(
+                        List.of(new SenaryoCalistirmaSonucu(
+                                senaryolar.get(0).ad(), "PERSONEL", "GET", "/kullanicilar",
+                                true, 403, "", "Doğrulandı (HTTP 403)", 18)),
+                        "Started EczaneUygulamasi in 1.2s\nWARN/ERROR kaydı oluşmadı.",
+                        18);
+            }
+        };
+
+        try {
+            String adres = "http://127.0.0.1:" + aiSunucusu.getAddress().getPort() + "/gemini";
+            AiTestAjaniServisi ajan = new AiTestAjaniServisi(
+                    "gemini", "test-key", "gemini-3.5-flash-lite", adres, sahteCalistirici);
+
+            AiTestAjaniServisi.AiAnalizSonucu sonuc = ajan.analizCalistir(geciciProje);
+
+            assertThat(cagriSayisi.get()).isEqualTo(2);
+            assertThat(sonuc.basarili()).isTrue();
+            assertThat(sonuc.icerik()).contains("Yetkisiz kullanıcı erişimi");
+            assertThat(sonuc.icerik()).contains("BAŞARILI");
+            assertThat(sonIstekMetni.get()).contains("AI TARAFINDAN ÇALIŞTIRILAN TEST SONUÇLARI");
+            assertThat(sonIstekMetni.get()).contains("Started EczaneUygulamasi");
+            assertThat(ajan.kayitliRaporuOku(geciciProje)).contains("Yetkisiz kullanıcı erişimi");
+        } finally {
+            aiSunucusu.stop(0);
         }
     }
 }

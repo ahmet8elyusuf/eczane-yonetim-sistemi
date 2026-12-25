@@ -66,11 +66,11 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Güvenli Test Veritabanı (H2 PostgreSQL Modu) -->
+        <!-- Güvenli Test Veritabanı (H2 PostgreSQL Modu - izole test ve AI test ortamı için) -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- Test Altyapısı (JUnit 5 + Mockito + MockMvc) -->
