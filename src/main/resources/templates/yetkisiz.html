@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yetkisiz Erişim - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('panel')}"></div>
+
+<main class="kapsayici" style="max-width: 640px;">
+    <section class="panel-kutu">
+        <h1 id="yetkisizBaslik" style="color: #b91c1c; margin-bottom: 0.75rem;">Yetkisiz Erişim (403)</h1>
+        <p id="yetkisizMesaj" class="mesaj mesaj-hata">
+            Bu sayfaya veya işleme erişmek için gerekli yetkiye sahip değilsiniz.
+        </p>
+        <a th:href="@{/panel}" class="btn btn-birincil">Kontrol Paneline Dön</a>
+    </section>
+</main>
+</body>
+</html>

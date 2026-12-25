@@ -88,9 +88,9 @@ class StokVeUyariBirimTest {
         assertThat(yakalayici.getValue().getHareketTuru()).isEqualTo(HareketTuru.CIKIS);
         assertThat(yakalayici.getValue().getMiktar()).isEqualTo(5);
     }
-
-    // اختبار منع إنقاص المخزون عند عدم كفاية الرصيد
     @Test
+    // اختبار منع إنقاص المخزون عند عدم كفاية الرصيد
+
     @DisplayName("Yetersiz stok durumunda stok azaltma engellenmelidir")
     void stokAzaltYetersizStokEngellenir() {
         when(ilacDeposu.findById(1L)).thenReturn(Optional.of(ornekIlac));

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${duzenlemeModu} ? 'Hasta Güncelle' : 'Yeni Hasta Ekle'">Hasta Formu</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('hastalar')}"></div>
+
+<main class="kapsayici" style="max-width: 680px;">
+    <div class="baslik-satiri">
+        <h1 th:text="${duzenlemeModu} ? 'Hasta Bilgilerini Güncelle' : 'Yeni Hasta Ekle'">Hasta Formu</h1>
+        <a th:href="@{/hastalar}" class="btn btn-sade">Listeye Dön</a>
+    </div>
+
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <form id="hastaForm" th:action="${duzenlemeModu} ? @{/hastalar/duzenle/{id}(id=${hasta.id})} : @{/hastalar/yeni}"
+              th:object="${hasta}" method="post">
+            <div class="form-grup">
+                <label for="adSoyad">Ad Soyad</label>
+                <input id="adSoyad" type="text" th:field="*{adSoyad}" required maxlength="120">
+                <div class="alan-hata" th:if="${#fields.hasErrors('adSoyad')}" th:errors="*{adSoyad}"></div>
+            </div>
+            <div class="form-grup">
+                <label for="tcNo">TC Kimlik No (11 Hane)</label>
+                <input id="tcNo" type="text" th:field="*{tcNo}" required minlength="11" maxlength="11">
+                <div class="alan-hata" th:if="${#fields.hasErrors('tcNo')}" th:errors="*{tcNo}"></div>
+            </div>
+            <div class="form-grup">
+                <label for="telefon">Telefon</label>
+                <input id="telefon" type="text" th:field="*{telefon}" required maxlength="30">
+                <div class="alan-hata" th:if="${#fields.hasErrors('telefon')}" th:errors="*{telefon}"></div>
+            </div>
+            <div class="form-grup">
+                <label for="dogumTarihi">Doğum Tarihi</label>
+                <input id="dogumTarihi" name="dogumTarihi" type="date"
+                       th:value="${hasta.dogumTarihi != null ? #temporals.format(hasta.dogumTarihi, 'yyyy-MM-dd') : ''}">
+            </div>
+            <button id="hastaKaydetBtn" type="submit" class="btn btn-birincil">Kaydet</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

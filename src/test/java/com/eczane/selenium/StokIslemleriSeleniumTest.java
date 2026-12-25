@@ -64,4 +64,24 @@ class StokIslemleriSeleniumTest extends TemelSeleniumTest {
                 .contains("Ventolin İnhaler")
                 .contains("Selenium satış çıkışı");
     }
+
+    // 3. اختبار منع إنقاص المخزون عند تجاوز الرصيد المتاح عبر الواجهة
+    @Test
+    @DisplayName("3. Yetersiz stokta azaltma denemesi hata mesajı göstermelidir")
+    void yetersizStokAzaltmaUyarisiTesti() {
+        Ilac ilac = ilacDeposu.save(new Ilac("Az Stok İlacı", "8699000999555", "Genel", 3, 2,
+                LocalDate.now().plusMonths(9), new BigDecimal("60.00")));
+
+        basariliGirisYap();
+        menudenGit(By.id("nav-stok"), "/stok");
+
+        new Select(bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("azaltIlacId"))))
+                .selectByValue(ilac.getId().toString());
+        alaniDoldur(By.id("azaltMiktar"), "10");
+        formuGonder(By.id("stokAzaltForm"));
+
+        sayfaYuklenmesiniBekle();
+        WebElement hata = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("hataMesaji")));
+        assertThat(hata.getText()).contains("Yetersiz stok");
+    }
 }

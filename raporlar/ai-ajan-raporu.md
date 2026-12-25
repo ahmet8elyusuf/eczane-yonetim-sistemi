@@ -1,69 +1,80 @@
 # Yapay Zekâ Test Ajanı Analiz Raporu
 
-- **Tarih:** 2026-12-20 01:04:52
+- **Tarih:** 2026-12-25 21:56:45
 - **Sağlayıcı:** gemini
 - **Model:** gemini-3.5-flash-lite
 
 ---
 
-Deneyimli bir Yazılım Test Mühendisi ve Kalite Güvence Uzmanı olarak, sağladığınız proje gereksinimleri, mevcut test kodları ve test çıktı raporlarını titizlikle inceledim. Analiz sonuçlarımı talep ettiğiniz 9 başlık altında aşağıda paylaşıyorum:
+Deneyimli bir Yazılım Test Mühendisi ve Kalite Güvence Uzmanı olarak, sağladığınız proje gereksinimleri, mevcut test kodları ve test çıktı raporlarını yalnızca eldeki verilere dayanarak analiz ettim. Raporum, talep ettiğiniz 9 başlık altında eksiksiz ve anlaşılır bir biçimde aşağıda sunulmuştur:
 
 ---
 
 ### 1. Proje Gereksinimleri Analizi
-Eczane Yönetim Sistemi; Spring Boot, PostgreSQL, Thymeleaf, JUnit 5, Mockito ve Selenium teknolojileri kullanılarak geliştirilmiş bir web uygulamasıdır. Projenin temel işlevsel gereksinimleri şunlardır:
-* **Kullanıcı İşlemleri:** Güvenli kullanıcı girişi (Authentication).
-* **İlaç Yönetimi:** İlaç ekleme, güncelleme, silme ve arama fonksiyonları.
-* **Barkod ve Stok Kuralları:** Benzersiz barkod zorunluluğu, negatif stok miktarının engellenmesi.
-* **Stok Hareketleri:** Stok artırma, stok azaltma ve bu işlemlerin hareket (GİRİŞ/ÇIKIŞ) olarak kaydedilmesi.
-* **Uyarı Mekanizmaları:** Kritik stok seviyesi uyarısı ve son kullanma tarihi (SKT) yaklaşan ilaçların tespiti/gösterimi.
-* **Yapay Zeka Entegrasyonu:** AI test ajanı servisi aracılığıyla API anahtarı olmadığında güvenli/dürüst uyarı dönülmesi ve proje bağlamının okunabilmesi.
+*   **Teknoloji Yığını:** Spring Boot, PostgreSQL, Thymeleaf, JUnit 5, Mockito ve Selenium kullanılarak geliştirilmiştir.
+*   **Temel Özellikler ve Modüller:**
+    *   Kullanıcı girişi, kimlik doğrulama, yetkilendirme ve rol yönetimi (Admin, Eczacı, Personel).
+    *   İlaç yönetimi (Ekleme, güncelleme, silme, arama ve benzersiz barkod kısıtı).
+    *   Stok yönetimi (Stok artırma, azaltma, stok hareketlerinin takibi ve negatif stok engelleme).
+    *   Kritik stok uyarısı ve son kullanma tarihi (SKT) yaklaşan ilaçların takibi/uyarılması.
+    *   Yapay zeka (AI) test ajanı servisi entegrasyonu (API anahtarı kontrolü, bağlam toplama, hata raporu analizi ve rapor dosyası oluşturma).
 
 ### 2. Gereksinimlere Göre Önerilen Test Senaryoları
-Verilen gereksinimler doğrultusunda sistemin uçtan uca (End-to-End) kapsayıcılığını artırmak için şu senaryolar önerilir:
-* **TS-01 (Kullanıcı):** Boş veya geçersiz kimlik bilgileriyle giriş denemesi yapıldığında sistemin hata mesajı döndürmesi.
-* **TS-02 (İlaç):** Sistemde kayıtlı olmayan bir barkod ile ilaç arandığında boş sonuç veya uygun uyarı dönmesi.
-* **TS-03 (Stok):** Stok miktarının tam olarak minimum stok seviyesine eşit olduğu durumlarda kritik stok uyarısının tetiklenmesi.
-* **TS-04 (Negatif Stok):** Mevcut stok miktarından daha fazla bir miktar ile azaltma (çıkış) yapılmaya çalışıldığında işlemin veritabanı/servis seviyesinde kesin olarak engellenmesi.
-* **TS-05 (SKT):** Son kullanma tarihi geçmiş olan ilaçların panelde veya uyarı listesinde listelenmemesi ya da ayrı bir "süresi geçmiş" kategorisinde gösterilmesi.
+*   **Yapay Zeka Servisi Senaryoları:** API anahtarı olmadığında sistemin sahte rapor üretmeden açık uyarı dönmesi; proje bağlamı, Surefire hata raporları ve test kodlarının güvenli bir şekilde okunması; AI yanıtlarının ayrıştırılıp analiz raporunun dosyaya yazılması.
+*   **İlaç Yönetimi Senaryoları:** Geçerli bilgilerle ilaç ekleme/güncelleme, aynı barkod ile ikinci ilaç eklenmesinin engellenmesi, id-barkod çakışma kontrolleri.
+*   **Kullanıcı ve Rol Yönetimi Senaryoları:** Şifrenin kodlanması, standart rol ataması, aynı kullanıcı adının engellenmesi, temel admin hesabının silinmesinin korunması.
+*   **Satış ve Stok Senaryoları:** Geçerli satışın stok düşürmesi, tutar hesaplaması, reçete durumunun güncellenmesi; stok artırma/azaltma işlemlerinde `GIRIS` / `CIKIS` hareket türlerinin kaydedilmesi ve yetersiz stokta azaltmanın engellenmesi.
+*   **Arayüz (Selenium) ve Entegrasyon Senaryoları:** Başarılı/hatalı kullanıcı girişi, panelde kritik stok ve SKT uyarılarının görüntülenmesi, oturum kapatma, rol bazlı yetki kısıtlamaları (Personel rolünün yetkisiz sayfalarda engellenmesi), kategori, tedarikçi, sipariş teslim alma, hasta ve reçete akışları.
 
 ### 3. Mevcut Testlerin İncelenmesi
-Mevcut test paketi birim, entegrasyon ve arayüz (Selenium) testleri olarak mantıksal katmanlara ayrılmıştır:
-* **Birim Testleri (`com.eczane.birim`):**
-  * `AiTestAjaniBirimTest`: AI servisinin anahtarsız çalışma durumunu ve proje bağlamı toplama yeteneğini doğrulamaktadır.
-  * `IlacYonetimiBirimTest`: Mockito kullanılarak ilaç ekleme, güncelleme, silme ve barkod benzersizlik kurallarını izole bir şekilde test etmektedir.
-  * `StokVeUyariBirimTest`: Stok artırma/azaltma ve hareket kayıtlarının doğruluğunu birim seviyesinde incelemektedir.
-* **Entegrasyon Testleri (`com.eczane.entegrasyon`):**
-  * `ServisVeControllerEntegrasyonTest`: Servis katmanı, stok hareketleri ve Thymeleaf/Spring MVC controller entegrasyonunu doğrulamaktadır.
-  * `VeritabaniVeDepoEntegrasyonTest`: Veritabanı bağlantısı, JPA Repository sorguları (kritik stoklar, barkod aramaları vb.) ile veri kalıcılığını test etmektedir.
-* **Arayüz/Selenium Testleri (`com.eczane.selenium`):**
-  * `GirisVePanelSeleniumTest`: Başarılı/hatalı girişler ile paneldeki kritik stok ve SKT uyarı widget'larını test etmektedir.
-  * `IlacIslemleriSeleniumTest` & `StokIslemleriSeleniumTest`: Web arayüzü üzerinden ilaç ekleme, güncelleme, stok artırma ve azaltma akışlarını simüle etmektedir.
+*   **Birim Testleri (`@Tag("birim")`):**
+    *   `AiTestAjaniBirimTest`: AI test ajanı servisinin API anahtarı yönetimi ve bağlam toplama yeteneklerini doğrulamaktadır.
+    *   `IlacYonetimiBirimTest`: Mockito kullanılarak ilaç ekleme, güncelleme, silme ve barkod benzersizliği iş kuralları test edilmiştir.
+    *   `KullaniciVeYonetimBirimTest`: Kullanıcı ekleme, şifreleme ve temel admin koruması birim seviyesinde ele alınmıştır.
+    *   `SatisVeSiparisBirimTest`: Satış, reçete ve sipariş servislerinin iş mantığı mock katmanıyla test edilmiştir.
+    *   `StokVeUyariBirimTest`: Stok artırma, azaltma ve hareket kaydetme mantığı doğrulanmıştır.
+*   **Entegrasyon Testleri (`@Tag("entegrasyon")`):**
+    *   `ServisVeControllerEntegrasyonTest`: Servisler ve Spring MVC controller katmanlarının entegre çalışması test edilmiştir.
+    *   `VeritabaniVeDepoEntegrasyonTest`: Veritabanı bağlantısı ve depo (repository) katmanının 15 tablo ile uyumu incelenmiştir.
+    *   `YetkilendirmeEntegrasyonTest`: Spring Security ile rollerin (`ADMIN`, `ECZACI`, `PERSONEL`) yetki matrisi ve korumalı sayfalara erişim kuralları test edilmiştir.
+*   **Arayüz/Selenium Testleri (`@Tag("selenium")`):**
+    *   `GirisVePanelSeleniumTest`: Giriş, çıkış, uyarı ekranları (kritik stok ve SKT) ve arayüz rol kısıtları test edilmiştir.
+    *   `IlacIslemleriSeleniumTest`, `SatisVeHastaSeleniumTest`, `StokIslemleriSeleniumTest`, `YonetimVeSiparisSeleniumTest`: İlaç, hasta, satış, stok, kategori, tedarikçi ve sipariş ekranlarındaki form işlemleri, tablo güncellemeleri ve kullanıcı etkileşimleri uçtan uca (E2E) doğrulanmıştır.
 
 ### 4. Eksik Test Senaryoları
-Mevcut test kodları genel akışları başarıyla örtse de, aşağıdaki senaryolar için test kodları eksiktir:
-* **Eksik 1:** İlaç silme işleminin veritabanına ve arayüze yansımasını doğrudan doğrulayan özel bir birim/entegrasyon testi (`ilacSilmeTesti` dosyalar içinde kısaltılmış/eksik görünmektedir).
-* **Eksik 2:** Negatif veya geçersiz stok giriş denemelerinin (örneğin -10 adet artırma veya 0 miktar girme) servisteki yansıması.
-* **Eksik 3:** Yetkisiz bir kullanıcının (örneğin ECZACI rolü dışında birinin) korumalı sayfalara (ilaç/stok yönetimi) erişim denemesinin (Security/RBAC) test edilmesi.
+Mevcut test kodları ve çıktı raporları incelendiğinde, projenin temel işlevleri büyük ölçüde örtülmüş olsa da şu senaryolara dair ek testler eklenebilir:
+*   Son kullanma tarihi (SKT) geçmiş bir ilacın satışının veya stok çıkışının yapılmaya çalışılması durumunda sistemin vereceği tepki (Hata fırlatma / engelleme).
+*   Çoklu eşzamanlı (concurrency) stok düşürme işlemlerinde (race condition) veritabanı kilitlerinin (locking) ve negatif stok korumasının davranışı.
+*   Tedarikçi sipariş süreçlerinde geçersiz maliyet veya miktar girilmesi durumundaki form validasyonları.
 
 ### 5. Test Sonuçlarının Analizi
-Sağlanan test çalıştırma raporlarına göre tüm test setleri başarıyla tamamlanmıştır:
-* **Toplam Çalıştırılan Test Seti:** 8 farklı test sınıfı/seti çalıştırılmıştır.
-* **Başarı Oranı:** %100 (`Tests run`: Tamamı başarılı, `Failures: 0`, `Errors: 0`).
-* **Performans / Süre:** Birim testler milisaniyeler mertebesinde (örn. `StokVeUyariBirimTest` 0.053 saniye) çalışırken, Spring Boot Context ayağa kaldıran entegrasyon ve Selenium tarayıcı testleri 3 ila 6.5 saniye aralığında tamamlanmıştır. Bu durum test ortamının kararlı ve performanslı çalıştığını gösterir.
+*   **Çalıştırılan Test Setleri ve Sonuçları:**
+    *   `AiTestAjaniBirimTest`: 5 test, 0 Hata, 0 Başarısızlık (Süre: 0.583 s)
+    *   `IlacYonetimiBirimTest`: 7 test, 0 Hata, 0 Başarısızlık (Süre: 1.206 s)
+    *   `KullaniciVeYonetimBirimTest`: 4 test, 0 Hata, 0 Başarısızlık (Süre: 0.466 s)
+    *   `SatisVeSiparisBirimTest`: 6 test, 0 Hata, 0 Başarısızlık (Süre: 0.222 s)
+    *   `StokVeUyariBirimTest`: 6 test, 0 Hata, 0 Başarısızlık (Süre: 0.027 s)
+    *   `ServisVeControllerEntegrasyonTest`: 6 test, 0 Hata, 0 Başarısızlık (Süre: 7.278 s)
+    *   `VeritabaniVeDepoEntegrasyonTest`: 6 test, 0 Hata, 0 Başarısızlık (Süre: 0.597 s)
+    *   `YetkilendirmeEntegrasyonTest`: 4 test, 0 Hata, 0 Başarısızlık (Süre: 0.244 s)
+    *   `GirisVePanelSeleniumTest`: 6 test, 0 Hata, 0 Başarısızlık (Süre: 15.00 s)
+    *   `IlacIslemleriSeleniumTest`: 5 test, 0 Hata, 0 Başarısızlık (Süre: 9.278 s)
+    *   `SatisVeHastaSeleniumTest`: 3 test, 0 Hata, 0 Başarısızlık (Süre: 5.820 s)
+    *   `StokIslemleriSeleniumTest`: 3 test, 0 Hata, 0 Başarısızlık (Süre: 4.811 s)
+    *   `YonetimVeSiparisSeleniumTest`: 4 test, 0 Hata, 0 Başarısızlık (Süre: 6.800 s)
+*   **Genel Değerlendirme:** Toplamda 13 farklı test sınıfı içerisinde çalıştırılan tüm testler başarıyla tamamlanmıştır. Hiçbir testte hata (`Errors`) veya başarısızlık (`Failures`) rapor edilmemiştir.
 
 ### 6. Hata Kayıtlarının (Logların) İncelenmesi
-* Sağlanan test çıktı raporlarında ve log özetlerinde hiçbir `AssertionError`, `Exception` veya `TimeoutException` kaydına rastlanmamıştır. 
-* Temel Selenium test sınıfında (`TemelSeleniumTest`) tanımlanan `TestWatcher` mekanizması, olası bir CI/CD arızasında hata ayıklamayı kolaylaştırmak üzere sayfa URL'si, başlığı ve hata mesajlarını konsola yazdıracak şekilde profesyonelce yapılandırılmıştır; ancak mevcut çalıştırmalarda test hatası oluşmadığı için bu loglar tetiklenmemiştir.
+*   Sağlanan Surefire test raporlarında (`.txt` çıktıları) hata (`Failure` veya `Error`) kaydı bulunmamaktadır.
+*   Selenium test altyapısında (`TemelSeleniumTest`), testlerin başarısız olması durumunda hata ayıklamayı kolaylaştırmak amacıyla sayfa üzerindeki hata mesajlarını yakalayan bir `TestWatcher` mekanizması tanımlanmıştır; ancak mevcut çalıştırmalarda testler başarıyla geçtiği için kritik bir hata loguna rastlanmamıştır.
 
 ### 7. Olası Yazılım Hataları ve Riskler
-Mevcut başarılı sonuçlara rağmen sistemin mimarisi göz önüne alındığında şu potansiyel riskler barınmaktadır:
-* **Eşzamanlı Stok Güncelleme (Concurrency Risk):** Birden fazla kullanıcının aynı anda aynı ilaçtan stok düşmesi durumunda (Race Condition) veritabanında negatif stok oluşma riski bulunur (Servis katmanında `@Transactional` ve kilitlenme yönetimi dikkatle incelenmelidir).
-* **Tarayıcı Bağımlılığı (Selenium Risk):** Selenium testleri ChromeDriver'a bağımlı çalışmaktadır. CI/CD ortamlarında tarayıcı sürücüsü uyumsuzlukları testlerin kırılmasına (flaky tests) yol açabilir.
+*   **Negatif Stok Riski:** İş kuralları gereği negatif stok engellenmelidir ve birim testler bunu doğrulamaktadır; ancak eşzamanlı (multi-threaded) isteklerde veritabanı seviyesinde optimistic/pessimistic locking uygulanmazsa stok miktarının eksiye düşme riski doğabilir.
+*   **Barkod Çakışma Riski:** Benzersiz barkod kuralı veritabanı seviyesinde `UNIQUE` kısıtı ile desteklenmezse, uygulama katmanındaki yarış durumlarında (`existsByBarkod` kontrolü sonrası) mükerrer kayıt riski oluşabilir.
 
 ### 8. Test Kapsamındaki Eksiklikler
-* **Yük ve Performans Testleri:** Sistemin yüksek kullanıcı talebi altındaki (JMeter/Gatling ile) davranışına dair testler mevcut kapsama dahil edilmemiştir.
-* **Sınır Değer Analizi (Boundary Value Analysis):** Minimum stok eşiği tam sınırda olduğunda (örn. stok = minimum stok) sistemin vereceği kararlar için genişletilmiş veri setleri test kodlarında sınırlıdır.
+*   Eldeki veriler doğrultusunda performans, yük (load) ve güvenlik (penetrasyon) testlerine ait sonuçlar raporda yer almamaktadır.
+*   Tarayıcı testleri (Selenium) yalnızca belirli bir akışı doğrulamakta olup, farklı tarayıcı (Firefox, Edge vb.) uyumluluk testleri veri setinde görünmemektedir.
 
 ### 9. Test Sonuçlarının Anlaşılır Özeti
-Proje genelinde yürütülen toplam **27+ test** (birim, entegrasyon ve arayüz seviyesinde) hatasız bir şekilde tamamlanmıştır. Yazılımın temel işlevleri olan kullanıcı girişi, ilaç CRUD işlemleri, stok hareketleri ve uyarı mekanizmaları hem kod (JUnit/Mockito) hem de arayüz (Selenium) katmanında doğrulanmıştır. Proje, mevcut test verilerine dayanarak **kalite güvence standartlarını karşılamakta** ve kararlı bir çalıştırılabilirlik sergilemektedir.
+Proje kapsamında yazılan birim, entegrasyon ve arayüz (Selenium) testlerinin **tamamı (%100 başarı oranıyla)** hatasız bir şekilde tamamlanmıştır. Kullanıcı kimlik doğrulaması, rol tabanlı yetkilendirme, ilaç ve stok yönetimi, satış işlemleri ile yapay zeka entegrasyonu gibi kritik gereksinimler test kodları tarafından başarıyla doğrulanmıştır. Mevcut durumda sistem kararlı çalışmakta olup, CI/CD pipeline süreçlerinde koşan test suitleri yeşil (başarılı) durumdadır.

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İşlem Kayıtları - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('kayitlar')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri"><h1>Sistem İşlem Kayıtları (Loglar)</h1></div>
+
+    <section class="panel-kutu">
+        <table id="islemKayitTablosu">
+            <thead><tr><th>Kullanıcı</th><th>İşlem Türü</th><th>Detay</th><th>Tarih</th></tr></thead>
+            <tbody>
+            <tr th:each="k : ${kayitlar}">
+                <td th:text="${k.kullaniciAdi}">admin</td>
+                <td><span class="rozet rozet-normal" th:text="${k.islemTuru}">ISLEM</span></td>
+                <td th:text="${k.detay}">Detay</td>
+                <td th:text="${#temporals.format(k.islemTarihi, 'dd.MM.yyyy HH:mm')}">25.12.2026</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

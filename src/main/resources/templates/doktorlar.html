@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doktorlar - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('doktorlar')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri"><h1>Doktor Kayıtları</h1></div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <div class="iki-sutun">
+        <section class="panel-kutu">
+            <h2>Yeni Doktor Ekle</h2>
+            <form id="doktorForm" th:action="@{/doktorlar/ekle}" th:object="${yeniDoktor}" method="post">
+                <div class="form-grup">
+                    <label for="adSoyad">Ad Soyad</label>
+                    <input id="adSoyad" type="text" th:field="*{adSoyad}" required maxlength="120">
+                </div>
+                <div class="form-grup">
+                    <label for="uzmanlik">Uzmanlık</label>
+                    <input id="uzmanlik" type="text" th:field="*{uzmanlik}" required maxlength="100">
+                </div>
+                <div class="form-grup">
+                    <label for="diplomaNo">Diploma No</label>
+                    <input id="diplomaNo" type="text" th:field="*{diplomaNo}" required maxlength="50">
+                </div>
+                <button id="doktorKaydetBtn" type="submit" class="btn btn-birincil">Doktor Ekle</button>
+            </form>
+        </section>
+
+        <section class="panel-kutu">
+            <h2>Kayıtlı Doktorlar</h2>
+            <table id="doktorTablosu">
+                <thead><tr><th>Ad Soyad</th><th>Uzmanlık</th><th>Diploma No</th><th>İşlem</th></tr></thead>
+                <tbody>
+                <tr th:each="dok : ${doktorlar}">
+                    <td th:text="${dok.adSoyad}">Dr. Zeynep</td>
+                    <td th:text="${dok.uzmanlik}">Dahiliye</td>
+                    <td th:text="${dok.diplomaNo}">DIP-1</td>
+                    <td>
+                        <form th:action="@{/doktorlar/sil/{id}(id=${dok.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-tehlike btn-kucuk">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+</body>
+</html>

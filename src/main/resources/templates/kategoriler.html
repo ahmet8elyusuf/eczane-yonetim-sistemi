@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kategoriler - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('kategoriler')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri"><h1>İlaç Kategorileri</h1></div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <div class="iki-sutun">
+        <section class="panel-kutu">
+            <h2>Yeni Kategori Ekle</h2>
+            <form id="kategoriForm" th:action="@{/kategoriler/ekle}" th:object="${yeniKategori}" method="post">
+                <div class="form-grup">
+                    <label for="kategoriAdi">Kategori Adı</label>
+                    <input id="kategoriAdi" type="text" th:field="*{kategoriAdi}" required maxlength="100">
+                    <div class="alan-hata" th:if="${#fields.hasErrors('kategoriAdi')}" th:errors="*{kategoriAdi}"></div>
+                </div>
+                <div class="form-grup">
+                    <label for="aciklama">Açıklama</label>
+                    <input id="aciklama" type="text" th:field="*{aciklama}" maxlength="255">
+                </div>
+                <button id="kategoriKaydetBtn" type="submit" class="btn btn-birincil">Kategori Ekle</button>
+            </form>
+        </section>
+
+        <section class="panel-kutu">
+            <h2>Kayıtlı Kategoriler</h2>
+            <table id="kategoriTablosu">
+                <thead><tr><th>Kategori Adı</th><th>Açıklama</th><th>İşlem</th></tr></thead>
+                <tbody>
+                <tr th:each="kat : ${kategoriler}">
+                    <td th:text="${kat.kategoriAdi}">Ağrı Kesici</td>
+                    <td th:text="${kat.aciklama}">Açıklama</td>
+                    <td>
+                        <form th:action="@{/kategoriler/sil/{id}(id=${kat.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-tehlike btn-kucuk">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+</body>
+</html>

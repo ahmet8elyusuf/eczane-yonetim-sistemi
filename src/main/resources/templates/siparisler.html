@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tedarik Siparişleri - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('siparisler')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri"><h1>Tedarikçi Sipariş Yönetimi</h1></div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <div class="iki-sutun">
+        <section class="panel-kutu">
+            <h2>Yeni Sipariş Oluştur</h2>
+            <form id="siparisForm" th:action="@{/siparisler/yeni}" method="post">
+                <div class="form-grup">
+                    <label for="siparisNo">Sipariş No</label>
+                    <input id="siparisNo" name="siparisNo" type="text" required placeholder="Örn: SIP-2026-01">
+                </div>
+                <div class="form-grup">
+                    <label for="tedarikciId">Tedarikçi</label>
+                    <select id="tedarikciId" name="tedarikciId" required>
+                        <option th:each="t : ${tedarikciler}" th:value="${t.id}" th:text="${t.tedarikciAdi}">Tedarikçi</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label for="ilacId">İlaç</label>
+                    <select id="ilacId" name="ilacId" required>
+                        <option th:each="i : ${ilaclar}" th:value="${i.id}" th:text="${i.ilacAdi}">İlaç</option>
+                    </select>
+                </div>
+                <div class="iki-sutun">
+                    <div class="form-grup">
+                        <label for="miktar">Miktar</label>
+                        <input id="miktar" name="miktar" type="number" min="1" value="10" required>
+                    </div>
+                    <div class="form-grup">
+                        <label for="birimMaliyet">Birim Maliyet (TL)</label>
+                        <input id="birimMaliyet" name="birimMaliyet" type="number" step="0.01" min="0" value="50.00" required>
+                    </div>
+                </div>
+                <div class="form-grup">
+                    <label for="aciklama">Açıklama</label>
+                    <input id="aciklama" name="aciklama" type="text">
+                </div>
+                <button id="siparisKaydetBtn" type="submit" class="btn btn-birincil">Sipariş Oluştur</button>
+            </form>
+        </section>
+
+        <section class="panel-kutu">
+            <h2>Sipariş Listesi</h2>
+            <table id="siparisTablosu">
+                <thead><tr><th>Sipariş No</th><th>Tedarikçi</th><th>Tutar</th><th>Durum</th><th>İşlem</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${siparisler}">
+                    <td th:text="${s.siparisNo}">SIP-1</td>
+                    <td th:text="${s.tedarikci.tedarikciAdi}">Selçuk</td>
+                    <td th:text="${#numbers.formatDecimal(s.toplamTutar, 1, 2)}">500.00</td>
+                    <td><span class="rozet" th:classappend="${s.durum == 'TESLIM_ALINDI'} ? 'rozet-normal' : 'rozet-skt'" th:text="${s.durum}">BEKLEMEDE</span></td>
+                    <td>
+                        <form th:if="${s.durum != 'TESLIM_ALINDI'}" th:action="@{/siparisler/teslim/{id}(id=${s.id})}" method="post">
+                            <button type="submit" class="btn btn-ikincil btn-kucuk teslim-btn">Teslim Al</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+</body>
+</html>

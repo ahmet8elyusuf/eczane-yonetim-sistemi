@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uyarılar - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('uyarilar')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>Kritik Stok ve SKT Uyarıları</h1>
+        <a th:href="@{/stok}" class="btn btn-birincil">Stok İşlemine Git</a>
+    </div>
+
+    <div class="iki-sutun">
+        <section class="panel-kutu">
+            <h2>Kritik Stoktaki İlaçlar</h2>
+            <p th:if="${#lists.isEmpty(kritikIlaclar)}" class="mesaj mesaj-basari">Kritik stokta ilaç yok.</p>
+            <table th:if="${!#lists.isEmpty(kritikIlaclar)}">
+                <thead><tr><th>İlaç</th><th>Mevcut</th><th>Minimum</th></tr></thead>
+                <tbody>
+                <tr th:each="ilac : ${kritikIlaclar}">
+                    <td th:text="${ilac.ilacAdi}">Parol</td>
+                    <td th:text="${ilac.stokMiktari}">3</td>
+                    <td th:text="${ilac.minimumStok}">10</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel-kutu">
+            <h2 th:text="'SKT Yaklaşan İlaçlar (' + ${sktGunSiniri} + ' Gün)'">SKT Uyarıları</h2>
+            <p th:if="${#lists.isEmpty(sktYaklasanIlaclar)}" class="mesaj mesaj-basari">SKT uyarısı yok.</p>
+            <table th:if="${!#lists.isEmpty(sktYaklasanIlaclar)}">
+                <thead><tr><th>İlaç</th><th>Son Kullanma</th><th>Durum</th></tr></thead>
+                <tbody>
+                <tr th:each="ilac : ${sktYaklasanIlaclar}">
+                    <td th:text="${ilac.ilacAdi}">Majezik</td>
+                    <td th:text="${#temporals.format(ilac.sonKullanmaTarihi, 'dd.MM.yyyy')}">01.01.2027</td>
+                    <td><span class="rozet rozet-skt" th:text="${ilac.sonKullanmaGecmisMi()} ? 'Süresi Dolmuş' : 'SKT Yakın'">SKT</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+</body>
+</html>

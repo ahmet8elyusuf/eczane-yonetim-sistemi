@@ -118,4 +118,32 @@ class IlacIslemleriSeleniumTest extends TemelSeleniumTest {
         assertThat(tablo.getText()).contains("Klamoks Antibiyotik");
         assertThat(tablo.getText()).doesNotContain("Parol Tablet");
     }
+
+    // 5. اختبار منع حفظ نموذج الدواء عند وجود باركود مكرر وإظهار رسالة خطأ
+    @Test
+    @DisplayName("5. Hatalı form/tekrarlı barkod girişinde hata mesajı gösterilmelidir")
+    void hataliIlacFormGirisTesti() {
+        ilacDeposu.save(new Ilac("Mevcut İlaç", "8699000999000", "Genel", 10, 2,
+                LocalDate.now().plusMonths(6), new BigDecimal("50.00")));
+
+        basariliGirisYap();
+        menudenGit(By.id("nav-ilaclar"), "/ilaclar");
+        guvenliTikla(By.id("yeniIlacBtn"));
+        bekle.until(ExpectedConditions.urlContains("/ilaclar/yeni"));
+        sayfaYuklenmesiniBekle();
+
+        alaniDoldur(By.id("ilacAdi"), "Tekrarlı Barkod İlaç");
+        alaniDoldur(By.id("barkod"), "8699000999000");
+        alaniDoldur(By.id("kategori"), "Genel");
+        alaniDoldur(By.id("stokMiktari"), "5");
+        alaniDoldur(By.id("minimumStok"), "2");
+        ((JavascriptExecutor) tarayici).executeScript(
+                "document.getElementById('sonKullanmaTarihi').value = '2028-12-31';"
+                        + "document.getElementById('fiyat').value = '40.00';");
+        formuGonder(By.id("ilacForm"));
+
+        sayfaYuklenmesiniBekle();
+        WebElement hata = bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("hataMesaji")));
+        assertThat(hata.getText()).contains("barkod");
+    }
 }

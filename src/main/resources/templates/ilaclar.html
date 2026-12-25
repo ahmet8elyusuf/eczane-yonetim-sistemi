@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,7 @@
 <main class="kapsayici">
     <div class="baslik-satiri">
         <h1>İlaç Yönetimi</h1>
-        <a id="yeniIlacBtn" th:href="@{/ilaclar/yeni}" class="btn btn-birincil">+ Yeni İlaç Ekle</a>
+        <a id="yeniIlacBtn" sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/ilaclar/yeni}" class="btn btn-birincil">+ Yeni İlaç Ekle</a>
     </div>
 
     <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
@@ -61,9 +61,9 @@
                           class="rozet rozet-normal">Normal</span>
                 </td>
                 <td style="white-space: nowrap;">
-                    <a th:href="@{/ilaclar/duzenle/{id}(id=${ilac.id})}"
+                    <a sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/ilaclar/duzenle/{id}(id=${ilac.id})}"
                        class="btn btn-ikincil btn-kucuk duzenle-btn">Düzenle</a>
-                    <form th:action="@{/ilaclar/sil/{id}(id=${ilac.id})}" method="post" style="display: inline;"
+                    <form sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:action="@{/ilaclar/sil/{id}(id=${ilac.id})}" method="post" style="display: inline;"
                           th:attr="data-ilac-adi=${ilac.ilacAdi}"
                           onsubmit="return silmeOnayiGoster(this, this.getAttribute('data-ilac-adi'))">
                         <button type="submit" class="btn btn-tehlike btn-kucuk sil-btn">Sil</button>

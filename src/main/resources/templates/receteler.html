@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reçeteler - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('receteler')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>Reçete Yönetimi</h1>
+        <a id="yeniReceteBtn" th:href="@{/receteler/yeni}" class="btn btn-birincil">+ Yeni Reçete Oluştur</a>
+    </div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <table id="receteTablosu">
+            <thead><tr><th>Reçete No</th><th>Hasta</th><th>Doktor</th><th>Tarih</th><th>Durum</th><th>İlaçlar</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${receteler}">
+                <td th:text="${r.receteNo}">REC-1</td>
+                <td th:text="${r.hasta.adSoyad}">Hasta</td>
+                <td th:text="${r.doktor.adSoyad}">Doktor</td>
+                <td th:text="${#temporals.format(r.receteTarihi, 'dd.MM.yyyy')}">25.12.2026</td>
+                <td><span class="rozet" th:classappend="${r.durum == 'TESLIM_EDILDI'} ? 'rozet-normal' : 'rozet-skt'" th:text="${r.durum}">BEKLIYOR</span></td>
+                <td>
+                    <span th:each="k : ${r.kalemler}" th:text="${k.ilac.ilacAdi + ' x' + k.miktar + ' '}">İlaç</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

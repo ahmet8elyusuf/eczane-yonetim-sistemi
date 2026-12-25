@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanıcı Yönetimi - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('kullanicilar')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri"><h1>Kullanıcı ve Rol Yönetimi</h1></div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <div class="iki-sutun">
+        <section class="panel-kutu">
+            <h2>Yeni Kullanıcı Ekle</h2>
+            <form id="kullaniciForm" th:action="@{/kullanicilar/ekle}" method="post">
+                <div class="form-grup">
+                    <label for="kullaniciAdi">Kullanıcı Adı</label>
+                    <input id="kullaniciAdi" name="kullaniciAdi" type="text" required maxlength="80">
+                </div>
+                <div class="form-grup">
+                    <label for="sifre">Şifre</label>
+                    <input id="sifre" name="sifre" type="password" required minlength="4">
+                </div>
+                <div class="form-grup">
+                    <label for="rol">Rol</label>
+                    <select id="rol" name="rol" required>
+                        <option th:each="r : ${roller}" th:value="${r.rolAdi}" th:text="${r.rolAdi + ' - ' + r.aciklama}">ROL</option>
+                    </select>
+                </div>
+                <button id="kullaniciKaydetBtn" type="submit" class="btn btn-birincil">Kullanıcı Ekle</button>
+            </form>
+        </section>
+
+        <section class="panel-kutu">
+            <h2>Kayıtlı Kullanıcılar</h2>
+            <table id="kullaniciTablosu">
+                <thead><tr><th>Kullanıcı Adı</th><th>Rol</th><th>İşlem</th></tr></thead>
+                <tbody>
+                <tr th:each="k : ${kullanicilar}">
+                    <td th:text="${k.kullaniciAdi}">admin</td>
+                    <td><span class="rozet rozet-normal" th:text="${k.rol}">ADMIN</span></td>
+                    <td>
+                        <form th:if="${k.kullaniciAdi != 'admin'}" th:action="@{/kullanicilar/sil/{id}(id=${k.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-tehlike btn-kucuk">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+</body>
+</html>

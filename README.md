@@ -4,7 +4,7 @@
 **Eczane Yönetim Sistemi** (`eczane-yonetim-sistemi`)
 
 ## 2. Projenin Amacı
-Yazılım Doğrulama ve Geçerleme dersi kapsamında geliştirilen bu proje; eczane ilaç kayıtlarını, stok giriş/çıkış hareketlerini, kritik stok ve son kullanma tarihi uyarılarını PostgreSQL üzerinde yöneten, JUnit 5, Mockito, entegrasyon testleri, Selenium WebDriver E2E testleri, gerçek yapay zekâ destekli test ajanı ve GitHub Actions CI/CD süreçlerini eksiksiz uygulayan bir Java web uygulamasıdır.
+Yazılım Doğrulama ve Geçerleme dersi kapsamında geliştirilen bu proje; eczane ilaç kayıtlarını, stok giriş/çıkış hareketlerini, hasta/doktor/reçete, satış, tedarikçi sipariş ve rol bazlı kullanıcı yetkilerini 15 ilişkisel PostgreSQL tablosu ve 20 ekran üzerinden yöneten; JUnit 5, Mockito, entegrasyon testleri, Selenium WebDriver E2E testleri, gerçek Gemini AI test ajanı ve GitHub Actions CI/CD süreçlerini eksiksiz uygulayan bir Java web uygulamasıdır.
 
 ## 3. Kullanılan Teknolojiler
 - **Dil ve Çatı:** Java 17, Spring Boot 3.3.6 (Spring MVC, Spring Data JPA, Spring Security, Bean Validation)
@@ -13,24 +13,21 @@ Yazılım Doğrulama ve Geçerleme dersi kapsamında geliştirilen bu proje; ecz
 - **Arayüz:** Thymeleaf, HTML5, CSS3, JavaScript
 - **Test Araçları:** JUnit 5, Mockito, Spring Boot Test, MockMvc, Selenium WebDriver 4.25.0 (Chrome)
 - **Yapay Zekâ Test Ajanı:** Gerçek LLM API istemcisi (`java.net.http.HttpClient` + Gemini / OpenAI / Groq / Ollama desteği)
-- **CI/CD ve Sürüm Kontrolü:** Git, GitHub, GitHub Actions, Docker
+- **CI/CD ve Sürüm Kontrolü:** Git, GitHub, GitHub Actions, Docker, GHCR & GitHub Releases
 
-## 4. Projenin Özellikleri
-1. BCrypt şifrelemeli kullanıcı girişi ve oturum güvenliği (`Spring Security`).
-2. Ana kontrol paneli (toplam ilaç çeşidi, toplam stok, kritik stok ve son kullanma tarihi uyarıları, son stok hareketleri).
-3. İlaç ekleme, güncelleme, silme ve listeleme.
-4. İlaç adı, barkod veya kategoriye göre arama.
-5. Stok artırma (`GIRIS`) ve stok azaltma (`CIKIS`) işlemleri ile stok hareket geçmişi görüntüleme.
-6. Benzersiz barkod kontrolü, negatif fiyat/stok engelleme ve yetersiz stokta çıkış engelleme.
-7. Kritik stok (`stok_miktari <= minimum_stok`) ve son kullanma tarihi yaklaşan (30 gün) ilaç uyarıları.
-8. Gerçek yapay zekâ destekli test ve log analiz ajanı (`/ai-analiz`).
+## 4. Projenin Özellikleri, Ekranlar ve Roller
+### Kullanıcı Rolleri (`ADMIN`, `ECZACI`, `PERSONEL`)
+- **`ADMIN`** (`admin` / `admin123`): Tüm ekranlara + Kullanıcı & Rol Yönetimi (`/kullanicilar`) ve Sistem İşlem Kayıtları (`/islem-kayitlari`) ekranlarına erişir.
+- **`ECZACI`** (`eczaci` / `123456`): İlaç ekleme/güncelleme/silme, stok, kategoriler, tedarikçiler, doktorlar, reçeteler, siparişler, satışlar, hastalar ve AI Test Ajanı ekranlarına erişir (`ADMIN` sayfalarında `403` alır).
+- **`PERSONEL`** (`personel` / `123456`): Kontrol paneli, ilaç listeleme/arama, stok, satış yapma, hasta kayıt ve uyarılar ekranlarına erişir; ilaç ekleme/silme, reçete, sipariş ve yönetim ekranlarında `403` ile `/yetkisiz` sayfasına yönlendirilir.
 
-## 5. Veritabanı Yapısı
+### Ekranlar (20 Ekran)
+1. Giriş (`/giris`) | 2. Kontrol Paneli (`/panel`) | 3. İlaç Listesi & Arama (`/ilaclar`) | 4. İlaç Formu (`/ilaclar/yeni`, `/ilaclar/duzenle/{id}`) | 5. Stok İşlemleri (`/stok`) | 6. Uyarılar (`/uyarilar`) | 7. Satış Listesi (`/satislar`) | 8. Yeni Satış (`/satislar/yeni`) | 9. Hasta Listesi (`/hastalar`) | 10. Hasta Formu (`/hastalar/yeni`, `/hastalar/duzenle/{id}`) | 11. Doktorlar (`/doktorlar`) | 12. Reçete Listesi (`/receteler`) | 13. Yeni Reçete (`/receteler/yeni`) | 14. Kategoriler (`/kategoriler`) | 15. Tedarikçiler (`/tedarikciler`) | 16. Tedarikçi Siparişleri (`/siparisler`) | 17. AI Test Ajanı (`/ai-analiz`) | 18. Kullanıcı Yönetimi (`/kullanicilar`) | 19. İşlem Kayıtları (`/islem-kayitlari`) | 20. Yetkisiz Erişim (`/yetkisiz`)
+
+## 5. Veritabanı Yapısı (15 İlişkisel Tablo)
 Şema dosyası: [`src/main/resources/schema.sql`](src/main/resources/schema.sql)
 
-- **`ilaclar`**: `id` (PK), `ilac_adi` (NOT NULL), `barkod` (UNIQUE, NOT NULL), `kategori` (NOT NULL), `stok_miktari` (`>= 0`), `minimum_stok` (`>= 0`), `son_kullanma_tarihi` (NOT NULL), `fiyat` (`>= 0`)
-- **`stok_hareketleri`**: `id` (PK), `ilac_id` (FK -> `ilaclar.id`, `ON DELETE CASCADE`), `hareket_turu` (`GIRIS` / `CIKIS`), `miktar` (`> 0`), `islem_tarihi`, `aciklama`
-- **`kullanicilar`**: `id` (PK), `kullanici_adi` (UNIQUE, NOT NULL), `sifre` (BCrypt hash, NOT NULL), `rol` (NOT NULL)
+`ilaclar`, `stok_hareketleri`, `kullanicilar`, `roller`, `kategoriler`, `tedarikciler`, `hastalar`, `doktorlar`, `receteler`, `recete_kalemleri`, `satislar`, `satis_kalemleri`, `siparisler`, `siparis_kalemleri`, `islem_kayitlari`
 
 ## 6. Projenin Kurulumu
 1. Java 17 ve PostgreSQL kurulu olmalıdır.
@@ -42,7 +39,7 @@ Yazılım Doğrulama ve Geçerleme dersi kapsamında geliştirilen bu proje; ecz
    DB_PASSWORD=sifreniz
    AI_PROVIDER=gemini
    AI_API_KEY=api_anahtariniz
-   AI_MODEL=gemini-2.0-flash
+   AI_MODEL=gemini-3.5-flash-lite
    ```
 4. Projeyi derleyin:
    ```bash
@@ -53,57 +50,46 @@ Yazılım Doğrulama ve Geçerleme dersi kapsamında geliştirilen bu proje; ecz
 ```bash
 ./mvnw spring-boot:run
 ```
-Uygulama `http://localhost:8080` adresinde açılır. İlk çalıştırmada tablolar boşsa varsayılan kullanıcılar (`eczaci` / `123456`, `admin` / `admin123`) ve örnek ilaç kayıtları otomatik oluşturulur.
+Uygulama `http://localhost:8080` adresinde açılır.
 
-## 8. Unit Testing
-JUnit 5 ve Mockito ile `birim` etiketli test sınıfları ([`IlacYonetimiBirimTest`](src/test/java/com/eczane/birim/IlacYonetimiBirimTest.java), [`StokVeUyariBirimTest`](src/test/java/com/eczane/birim/StokVeUyariBirimTest.java), [`AiTestAjaniBirimTest`](src/test/java/com/eczane/birim/AiTestAjaniBirimTest.java)):
+## 8. Unit Testing (28 Test)
 ```bash
 ./mvnw test -Dgroups=birim
 ```
+(`IlacYonetimiBirimTest`: 7, `StokVeUyariBirimTest`: 6, `SatisVeSiparisBirimTest`: 6, `KullaniciVeYonetimBirimTest`: 4, `AiTestAjaniBirimTest`: 5)
 
-## 9. Integration Testing
-Spring Boot Test, Spring Data JPA ve MockMvc ile `entegrasyon` etiketli testler ([`VeritabaniVeDepoEntegrasyonTest`](src/test/java/com/eczane/entegrasyon/VeritabaniVeDepoEntegrasyonTest.java), [`ServisVeControllerEntegrasyonTest`](src/test/java/com/eczane/entegrasyon/ServisVeControllerEntegrasyonTest.java)) izole test veritabanında çalışır:
+## 9. Integration Testing (16 Test)
 ```bash
 ./mvnw test -Dgroups=entegrasyon
 ```
+(`VeritabaniVeDepoEntegrasyonTest`: 6, `ServisVeControllerEntegrasyonTest`: 6, `YetkilendirmeEntegrasyonTest`: 4)
 
-## 10. Selenium Testing
-Gerçek Chrome tarayıcısı üzerinde çalışan 10 E2E senaryosu ([`GirisVePanelSeleniumTest`](src/test/java/com/eczane/selenium/GirisVePanelSeleniumTest.java), [`IlacIslemleriSeleniumTest`](src/test/java/com/eczane/selenium/IlacIslemleriSeleniumTest.java), [`StokIslemleriSeleniumTest`](src/test/java/com/eczane/selenium/StokIslemleriSeleniumTest.java)):
+## 10. Selenium Testing (21 Test)
 ```bash
 ./mvnw test -Dgroups=selenium
 ```
+(`GirisVePanelSeleniumTest`: 6, `IlacIslemleriSeleniumTest`: 5, `StokIslemleriSeleniumTest`: 3, `SatisVeHastaSeleniumTest`: 3, `YonetimVeSiparisSeleniumTest`: 4)
 
-## 11. AI Agent
-Gerçek LLM API'si üzerinden çalışan test analiz ajanı ([`AiTestAjaniServisi`](src/main/java/com/eczane/yapayzeka/AiTestAjaniServisi.java), [`AiTestAjaniCalistirici`](src/main/java/com/eczane/yapayzeka/AiTestAjaniCalistirici.java)):
-- Gereksinim analizi, test senaryosu önerisi, mevcut test ve eksik kapsam incelemesi, test/log analizi ve hata tespiti yapar.
-- Üretim veritabanına müdahale etmez; yalnızca proje dosyalarını ve Surefire raporlarını okur.
-- Çalıştırmak için `.env` veya GitHub Secrets içine `AI_API_KEY` eklenmelidir:
-  ```bash
-  ./mvnw test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
-  ```
+## 11. AI Agent (5 Birim Test + Gerçek Gemini CLI Çalıştırma)
+```bash
+./mvnw test-compile exec:java -Dexec.mainClass="com.eczane.yapayzeka.AiTestAjaniCalistirici"
+```
 
-## 12. CI/CD Pipeline
-Pipeline sırası:
-`Code Commit` -> `1. Build` -> `2. Unit Test` -> `3. Integration Test (PostgreSQL 15)` -> `4. Selenium E2E Test (Chrome)` -> `5. AI Agent Test` -> `6. Deploy`
-
-Herhangi bir aşama başarısız olursa sonraki aşamalar durdurulur.
-
-## 13. GitHub Actions
-İş akışı dosyası: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)
-- Her aşamanın Surefire test raporları ve AI analiz çıktısı GitHub Actions artifact olarak saklanır.
-- `AI_API_KEY` ve `RENDER_DEPLOY_HOOK` değerleri GitHub Repository Secrets üzerinden okunur.
+## 12. CI/CD Pipeline & 13. GitHub Actions
+[`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml):
+`Code Commit` -> `1. Build` -> `2. Unit Test` -> `3. Integration Test (PostgreSQL 15)` -> `4. Selenium E2E Test (Chrome)` -> `5. AI Agent Test (Gemini)` -> `6. Deploy`
 
 ## 14. Deploy Bilgileri
-Üretim dağıtımı için [`Dockerfile`](Dockerfile) hazırlanmıştır. Tüm CI/CD aşamaları (`Build` -> `Unit Test` -> `Integration Test` -> `Selenium E2E Test` -> `AI Agent Test`) başarıyla tamamlandığında `deploy` işi:
-- Üretim JAR paketini (`eczane-yonetim-sistemi-1.0.0.jar`) derler ve **GitHub Releases** üzerinde yayınlar,
-- Docker imajını **GitHub Container Registry (GHCR)** (`ghcr.io/ahmet8elyusuf/eczane-yonetim-sistemi:latest`) üzerine yükler,
-- Opsiyonel olarak `RENDER_DEPLOY_HOOK` tanımlıysa harici bulut dağıtımını da tetikler.
+[`Dockerfile`](Dockerfile) üzerinden derlenen uygulama tüm test ve AI aşamaları geçtikten sonra:
+- Üretim JAR paketi **GitHub Releases** üzerinde yayınlanır,
+- Docker imajı **GitHub Container Registry (GHCR)** (`ghcr.io/ahmet8elyusuf/eczane-yonetim-sistemi:latest`) adresine yüklenir,
+- `RENDER_DEPLOY_HOOK` tanımlıysa bulut dağıtımı da tetiklenir.
 
 ## 15. Test Sonuçları
 Son tam yerel test koşumunda (`./mvnw clean test`):
-- **Birim Testleri:** 15 / 15 başarılı
-- **Entegrasyon Testleri:** 6 / 6 başarılı
-- **Selenium E2E Testleri:** 10 / 10 başarılı
-- **Toplam:** 31 / 31 başarılı
+- **Birim Testleri:** 28 / 28 başarılı (5 AI Agent testi dahil)
+- **Entegrasyon Testleri:** 16 / 16 başarılı
+- **Selenium E2E Testleri:** 21 / 21 başarılı
+- **Toplam:** 65 / 65 başarılı
 
 Detaylı raporlar [`raporlar/`](raporlar/genel-test-raporu.md) klasöründedir.

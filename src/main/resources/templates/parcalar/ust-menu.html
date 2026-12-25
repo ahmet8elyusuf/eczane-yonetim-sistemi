@@ -6,9 +6,30 @@
     <nav>
         <a id="nav-panel" th:href="@{/panel}" th:classappend="${aktifSayfa == 'panel'} ? 'aktif' : ''">Kontrol Paneli</a>
         <a id="nav-ilaclar" th:href="@{/ilaclar}" th:classappend="${aktifSayfa == 'ilaclar'} ? 'aktif' : ''">İlaçlar</a>
-        <a id="nav-stok" th:href="@{/stok}" th:classappend="${aktifSayfa == 'stok'} ? 'aktif' : ''">Stok İşlemleri</a>
-        <a id="nav-ai" th:href="@{/ai-analiz}" th:classappend="${aktifSayfa == 'ai'} ? 'aktif' : ''">AI Test Ajanı</a>
-        <span style="font-size: 0.88rem; color: #ccfbf1;" sec:authentication="name">Kullanıcı</span>
+        <a id="nav-stok" th:href="@{/stok}" th:classappend="${aktifSayfa == 'stok'} ? 'aktif' : ''">Stok</a>
+        <a id="nav-satislar" th:href="@{/satislar}" th:classappend="${aktifSayfa == 'satislar'} ? 'aktif' : ''">Satışlar</a>
+        <a id="nav-hastalar" th:href="@{/hastalar}" th:classappend="${aktifSayfa == 'hastalar'} ? 'aktif' : ''">Hastalar</a>
+        <a id="nav-uyarilar" th:href="@{/uyarilar}" th:classappend="${aktifSayfa == 'uyarilar'} ? 'aktif' : ''">Uyarılar</a>
+
+        <a id="nav-receteler" sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/receteler}"
+           th:classappend="${aktifSayfa == 'receteler'} ? 'aktif' : ''">Reçeteler</a>
+        <a id="nav-siparisler" sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/siparisler}"
+           th:classappend="${aktifSayfa == 'siparisler'} ? 'aktif' : ''">Siparişler</a>
+        <a id="nav-kategoriler" sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/kategoriler}"
+           th:classappend="${aktifSayfa == 'kategoriler'} ? 'aktif' : ''">Kategoriler</a>
+        <a id="nav-tedarikciler" sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/tedarikciler}"
+           th:classappend="${aktifSayfa == 'tedarikciler'} ? 'aktif' : ''">Tedarikçiler</a>
+        <a id="nav-doktorlar" sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/doktorlar}"
+           th:classappend="${aktifSayfa == 'doktorlar'} ? 'aktif' : ''">Doktorlar</a>
+        <a id="nav-ai" sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/ai-analiz}"
+           th:classappend="${aktifSayfa == 'ai'} ? 'aktif' : ''">AI Test Ajanı</a>
+
+        <a id="nav-kullanicilar" sec:authorize="hasRole('ADMIN')" th:href="@{/kullanicilar}"
+           th:classappend="${aktifSayfa == 'kullanicilar'} ? 'aktif' : ''">Kullanıcılar</a>
+        <a id="nav-kayitlar" sec:authorize="hasRole('ADMIN')" th:href="@{/islem-kayitlari}"
+           th:classappend="${aktifSayfa == 'kayitlar'} ? 'aktif' : ''">Loglar</a>
+
+        <span style="font-size: 0.85rem; color: #ccfbf1;" sec:authentication="name">Kullanıcı</span>
         <form id="cikisForm" th:action="@{/cikis}" method="post" style="display: inline;">
             <button id="cikisBtn" type="submit" class="cikis-btn">Çıkış Yap</button>
         </form>

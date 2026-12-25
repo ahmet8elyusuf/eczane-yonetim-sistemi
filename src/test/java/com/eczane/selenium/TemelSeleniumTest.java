@@ -1,9 +1,19 @@
 package com.eczane.selenium;
 
+import com.eczane.depo.DoktorRepository;
+import com.eczane.depo.HastaRepository;
 import com.eczane.depo.IlacRepository;
+import com.eczane.depo.IslemKaydiRepository;
+import com.eczane.depo.KategoriRepository;
 import com.eczane.depo.KullaniciRepository;
+import com.eczane.depo.ReceteRepository;
+import com.eczane.depo.RolRepository;
+import com.eczane.depo.SatisRepository;
+import com.eczane.depo.SiparisRepository;
 import com.eczane.depo.StokHareketRepository;
+import com.eczane.depo.TedarikciRepository;
 import com.eczane.varlik.Kullanici;
+import com.eczane.varlik.Rol;
 import java.time.Duration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,7 +35,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
-// فئة أساسية مشتركة لاختبارات Selenium لإعداد المتصفح وتسجيل الدخول ومنع تكرار الكود
+// فئة أساسية مشتركة لاختبارات Selenium لإعداد المتصفح والأدوار الثلاثة وتسجيل الدخول
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 abstract class TemelSeleniumTest {
@@ -35,13 +45,28 @@ abstract class TemelSeleniumTest {
 
     @Autowired
     protected IlacRepository ilacDeposu;
-
     @Autowired
     protected StokHareketRepository stokHareketDeposu;
-
     @Autowired
     protected KullaniciRepository kullaniciDeposu;
-
+    @Autowired
+    protected RolRepository rolDeposu;
+    @Autowired
+    protected KategoriRepository kategoriDeposu;
+    @Autowired
+    protected TedarikciRepository tedarikciDeposu;
+    @Autowired
+    protected HastaRepository hastaDeposu;
+    @Autowired
+    protected DoktorRepository doktorDeposu;
+    @Autowired
+    protected ReceteRepository receteDeposu;
+    @Autowired
+    protected SatisRepository satisDeposu;
+    @Autowired
+    protected SiparisRepository siparisDeposu;
+    @Autowired
+    protected IslemKaydiRepository islemKaydiDeposu;
     @Autowired
     protected PasswordEncoder sifreKodlayici;
 
@@ -83,15 +108,26 @@ abstract class TemelSeleniumTest {
 
     @BeforeEach
     void tarayiciVeVeriHazirla() {
+        satisDeposu.deleteAll();
+        siparisDeposu.deleteAll();
+        receteDeposu.deleteAll();
         stokHareketDeposu.deleteAll();
         ilacDeposu.deleteAll();
+        hastaDeposu.deleteAll();
+        doktorDeposu.deleteAll();
+        tedarikciDeposu.deleteAll();
+        kategoriDeposu.deleteAll();
+        islemKaydiDeposu.deleteAll();
         kullaniciDeposu.deleteAll();
+        rolDeposu.deleteAll();
 
-        kullaniciDeposu.save(new Kullanici(
-                "eczaci",
-                sifreKodlayici.encode("123456"),
-                "ECZACI"
-        ));
+        rolDeposu.save(new Rol("ADMIN", "Yönetici"));
+        rolDeposu.save(new Rol("ECZACI", "Eczacı"));
+        rolDeposu.save(new Rol("PERSONEL", "Personel"));
+
+        kullaniciDeposu.save(new Kullanici("eczaci", sifreKodlayici.encode("123456"), "ECZACI"));
+        kullaniciDeposu.save(new Kullanici("admin", sifreKodlayici.encode("admin123"), "ADMIN"));
+        kullaniciDeposu.save(new Kullanici("personel", sifreKodlayici.encode("123456"), "PERSONEL"));
 
         ChromeOptions secenekler = new ChromeOptions();
         secenekler.addArguments("--headless=new");
@@ -144,7 +180,7 @@ abstract class TemelSeleniumTest {
         bekle.until(ExpectedConditions.attributeToBe(secici, "value", deger));
     }
 
-    // إرسال النموذج مباشرةً بعد التحقق من صلاحيته لضمان عدم تعثر النقر في المتصفح غير المرئي
+    // إرسال النموذج مباشرةً لضمان استقرار التنفيذ في المتصفح غير المرئي
     protected void formuGonder(By formSecici) {
         sayfaYuklenmesiniBekle();
         WebElement form = bekle.until(ExpectedConditions.presenceOfElementLocated(formSecici));
@@ -160,12 +196,17 @@ abstract class TemelSeleniumTest {
         guvenliTikla(By.id("girisBtn"));
     }
 
-    // تسجيل الدخول الناجح والانتظار حتى اكتمال تحميل لوحة التحكم بالكامل
-    protected void basariliGirisYap() {
-        girisYap("eczaci", "123456");
+    // تسجيل الدخول بحساب محدد والانتظار حتى اكتمال تحميل لوحة التحكم
+    protected void kullaniciIleGirisYap(String kullaniciAdi, String sifre) {
+        girisYap(kullaniciAdi, sifre);
         bekle.until(ExpectedConditions.urlContains("/panel"));
         sayfaYuklenmesiniBekle();
         bekle.until(ExpectedConditions.visibilityOfElementLocated(By.id("kart-toplam-ilac")));
+    }
+
+    // تسجيل الدخول الناجح بدور الصيدلي الافتراضي
+    protected void basariliGirisYap() {
+        kullaniciIleGirisYap("eczaci", "123456");
     }
 
     // الانتقال عبر قائمة التنقل مع التحقق من تغير العنوان واكتمال التحميل

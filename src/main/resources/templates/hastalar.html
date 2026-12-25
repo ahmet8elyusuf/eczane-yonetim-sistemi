@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hastalar - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('hastalar')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>Hasta Yönetimi</h1>
+        <a id="yeniHastaBtn" th:href="@{/hastalar/yeni}" class="btn btn-birincil">+ Yeni Hasta Ekle</a>
+    </div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <form th:action="@{/hastalar}" method="get" class="arama-cubugu">
+            <input id="hastaAramaKutusu" name="arama" type="text" th:value="${arama}" placeholder="Ad soyad veya TC no ile ara...">
+            <button type="submit" class="btn btn-ikincil">Ara</button>
+            <a th:href="@{/hastalar}" class="btn btn-sade">Temizle</a>
+        </form>
+
+        <table id="hastaTablosu">
+            <thead><tr><th>Ad Soyad</th><th>TC Kimlik No</th><th>Telefon</th><th>Doğum Tarihi</th><th>İşlemler</th></tr></thead>
+            <tbody>
+            <tr th:each="h : ${hastalar}">
+                <td th:text="${h.adSoyad}">Ayşe</td>
+                <td th:text="${h.tcNo}">11111111110</td>
+                <td th:text="${h.telefon}">0532</td>
+                <td th:text="${h.dogumTarihi != null ? #temporals.format(h.dogumTarihi, 'dd.MM.yyyy') : '-'}">-</td>
+                <td>
+                    <a sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:href="@{/hastalar/duzenle/{id}(id=${h.id})}"
+                       class="btn btn-ikincil btn-kucuk">Düzenle</a>
+                    <form sec:authorize="hasAnyRole('ADMIN','ECZACI')" th:action="@{/hastalar/sil/{id}(id=${h.id})}"
+                          method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-tehlike btn-kucuk">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

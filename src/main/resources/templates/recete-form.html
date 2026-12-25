@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Reçete - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('receteler')}"></div>
+
+<main class="kapsayici" style="max-width: 720px;">
+    <div class="baslik-satiri">
+        <h1>Yeni Reçete Oluştur</h1>
+        <a th:href="@{/receteler}" class="btn btn-sade">Reçetelere Dön</a>
+    </div>
+
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <form id="receteForm" th:action="@{/receteler/yeni}" method="post">
+            <div class="form-grup">
+                <label for="receteNo">Reçete No</label>
+                <input id="receteNo" name="receteNo" type="text" required placeholder="Örn: REC-2026-01">
+            </div>
+            <div class="iki-sutun">
+                <div class="form-grup">
+                    <label for="hastaId">Hasta</label>
+                    <select id="hastaId" name="hastaId" required>
+                        <option th:each="h : ${hastalar}" th:value="${h.id}" th:text="${h.adSoyad + ' (' + h.tcNo + ')'}">Hasta</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label for="doktorId">Doktor</label>
+                    <select id="doktorId" name="doktorId" required>
+                        <option th:each="d : ${doktorlar}" th:value="${d.id}" th:text="${d.adSoyad + ' - ' + d.uzmanlik}">Doktor</option>
+                    </select>
+                </div>
+            </div>
+            <div class="iki-sutun">
+                <div class="form-grup">
+                    <label for="ilacId">İlaç</label>
+                    <select id="ilacId" name="ilacId" required>
+                        <option th:each="i : ${ilaclar}" th:value="${i.id}" th:text="${i.ilacAdi}">İlaç</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label for="miktar">Miktar</label>
+                    <input id="miktar" name="miktar" type="number" min="1" value="1" required>
+                </div>
+            </div>
+            <div class="form-grup">
+                <label for="kullanimTalimati">Kullanım Talimatı</label>
+                <input id="kullanimTalimati" name="kullanimTalimati" type="text" placeholder="Örn: Günde 2 kez tok karnına">
+            </div>
+            <div class="form-grup">
+                <label for="aciklama">Açıklama</label>
+                <input id="aciklama" name="aciklama" type="text">
+            </div>
+            <button id="receteKaydetBtn" type="submit" class="btn btn-birincil">Reçeteyi Kaydet</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

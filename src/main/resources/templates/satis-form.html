@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Satış - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('satislar')}"></div>
+
+<main class="kapsayici" style="max-width: 720px;">
+    <div class="baslik-satiri">
+        <h1>Yeni Satış Oluştur</h1>
+        <a th:href="@{/satislar}" class="btn btn-sade">Satışlara Dön</a>
+    </div>
+
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <form id="satisForm" th:action="@{/satislar/yeni}" method="post">
+            <div class="form-grup">
+                <label for="satisNo">Satış Fiş No</label>
+                <input id="satisNo" name="satisNo" type="text" required placeholder="Örn: SAT-2026-01">
+            </div>
+            <div class="iki-sutun">
+                <div class="form-grup">
+                    <label for="ilacId">İlaç</label>
+                    <select id="ilacId" name="ilacId" required>
+                        <option th:each="i : ${ilaclar}" th:value="${i.id}"
+                                th:text="${i.ilacAdi + ' (Stok: ' + i.stokMiktari + ', ' + i.fiyat + ' TL)'}">İlaç</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label for="miktar">Satış Miktarı</label>
+                    <input id="miktar" name="miktar" type="number" min="1" value="1" required>
+                </div>
+            </div>
+            <div class="iki-sutun">
+                <div class="form-grup">
+                    <label for="hastaId">Hasta (İsteğe Bağlı)</label>
+                    <select id="hastaId" name="hastaId">
+                        <option value="">Perakende Müşteri</option>
+                        <option th:each="h : ${hastalar}" th:value="${h.id}" th:text="${h.adSoyad}">Hasta</option>
+                    </select>
+                </div>
+                <div class="form-grup">
+                    <label for="receteId">Reçete (İsteğe Bağlı)</label>
+                    <select id="receteId" name="receteId">
+                        <option value="">Reçetesiz Satış</option>
+                        <option th:each="r : ${receteler}" th:value="${r.id}" th:text="${r.receteNo + ' (' + r.hasta.adSoyad + ')'}">Reçete</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grup">
+                <label for="odemeTuru">Ödeme Türü</label>
+                <select id="odemeTuru" name="odemeTuru">
+                    <option value="NAKIT">Nakit</option>
+                    <option value="KART">Kredi Kartı</option>
+                </select>
+            </div>
+            <button id="satisKaydetBtn" type="submit" class="btn btn-birincil">Satışı Tamamla</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

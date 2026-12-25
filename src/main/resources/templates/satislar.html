@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satışlar - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('satislar')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri">
+        <h1>Satış Geçmişi</h1>
+        <a id="yeniSatisBtn" th:href="@{/satislar/yeni}" class="btn btn-birincil">+ Yeni Satış Yap</a>
+    </div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <section class="panel-kutu">
+        <table id="satisTablosu">
+            <thead><tr><th>Satış No</th><th>Hasta</th><th>Ödeme Türü</th><th>Toplam Tutar (TL)</th><th>Tarih</th><th>Kalemler</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${satislar}">
+                <td th:text="${s.satisNo}">SAT-1</td>
+                <td th:text="${s.hasta != null ? s.hasta.adSoyad : 'Perakende'}">Hasta</td>
+                <td th:text="${s.odemeTuru}">NAKIT</td>
+                <td th:text="${#numbers.formatDecimal(s.toplamTutar, 1, 2)}">100.00</td>
+                <td th:text="${#temporals.format(s.satisTarihi, 'dd.MM.yyyy HH:mm')}">25.12.2026</td>
+                <td><span th:each="k : ${s.kalemler}" th:text="${k.ilac.ilacAdi + ' x' + k.miktar + ' '}">İlaç</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

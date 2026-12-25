@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tedarikçiler - Eczane Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/css/stil.css}">
+</head>
+<body>
+<div th:replace="~{parcalar/ust-menu :: menu('tedarikciler')}"></div>
+
+<main class="kapsayici">
+    <div class="baslik-satiri"><h1>Tedarikçi Yönetimi</h1></div>
+
+    <div id="basariMesaji" th:if="${basariMesaji}" th:text="${basariMesaji}" class="mesaj mesaj-basari"></div>
+    <div id="hataMesaji" th:if="${hataMesaji}" th:text="${hataMesaji}" class="mesaj mesaj-hata"></div>
+
+    <div class="iki-sutun">
+        <section class="panel-kutu">
+            <h2>Yeni Tedarikçi Ekle</h2>
+            <form id="tedarikciForm" th:action="@{/tedarikciler/ekle}" th:object="${yeniTedarikci}" method="post">
+                <div class="form-grup">
+                    <label for="tedarikciAdi">Tedarikçi Adı</label>
+                    <input id="tedarikciAdi" type="text" th:field="*{tedarikciAdi}" required maxlength="150">
+                </div>
+                <div class="form-grup">
+                    <label for="telefon">Telefon</label>
+                    <input id="telefon" type="text" th:field="*{telefon}" required maxlength="30">
+                </div>
+                <div class="form-grup">
+                    <label for="eposta">E-posta</label>
+                    <input id="eposta" type="email" th:field="*{eposta}" maxlength="120">
+                </div>
+                <div class="form-grup">
+                    <label for="adres">Adres</label>
+                    <input id="adres" type="text" th:field="*{adres}" maxlength="255">
+                </div>
+                <button id="tedarikciKaydetBtn" type="submit" class="btn btn-birincil">Tedarikçi Ekle</button>
+            </form>
+        </section>
+
+        <section class="panel-kutu">
+            <h2>Kayıtlı Tedarikçiler</h2>
+            <table id="tedarikciTablosu">
+                <thead><tr><th>Tedarikçi</th><th>Telefon</th><th>Adres</th><th>İşlem</th></tr></thead>
+                <tbody>
+                <tr th:each="ted : ${tedarikciler}">
+                    <td th:text="${ted.tedarikciAdi}">Selçuk Ecza</td>
+                    <td th:text="${ted.telefon}">0212</td>
+                    <td th:text="${ted.adres}">İstanbul</td>
+                    <td>
+                        <form th:action="@{/tedarikciler/sil/{id}(id=${ted.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-tehlike btn-kucuk">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+</body>
+</html>
